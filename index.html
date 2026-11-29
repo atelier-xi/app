@@ -24,6 +24,7 @@ img{max-width:100%}
 /* match centre: the details of an upcoming match on its row, and the match details card */.fixture.full{row-gap:8px}.fdet{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 8px;padding-top:9px;margin-top:2px;border-top:1px dashed var(--line);font:600 12.5px/1.3 var(--f-body);color:var(--fg-2)}.fd-i{display:inline-flex;align-items:center;gap:6px;min-width:0;padding:5px 10px;border-radius:999px;background:var(--paper-2)}.fd-i>svg{flex:none;color:var(--blue,var(--accent))}.fd-i>span{min-width:0;overflow-wrap:anywhere}.fd-where .fchip{margin-inline-start:2px}.fd-note{border-radius:12px;flex-basis:100%;align-items:flex-start;font-weight:500;white-space:pre-wrap}.fd-note>svg{margin-top:2px}.fixture.click:focus-visible,.nextmatch.click:focus-visible{outline:3px solid var(--blue,var(--accent));outline-offset:-3px}.nextmatch.click{cursor:pointer}.nextmatch.click:hover{filter:brightness(1.04)}.mi{display:grid;gap:16px}.mi-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mi-comp{display:inline-flex;align-items:center;gap:6px;font:600 12.5px/1.3 var(--f-body);color:var(--muted)}.mi-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:18px 12px;border-radius:20px;background:var(--paper-2)}.mi-side{display:grid;justify-items:center;gap:8px;text-align:center;min-width:0}.mi-side b{font:700 15px/1.15 var(--f-body);overflow-wrap:anywhere}.mi-side.us b{font-weight:800}.mi-crest{width:52px;height:52px;display:grid;place-items:center}.mi-crest img{width:100%;height:100%;object-fit:contain}.mi-ini{border:1.5px solid var(--line);border-radius:50%;font:700 14px/1 var(--f-body);color:var(--fg-2);width:46px;height:46px}.mi-mid{font:italic 800 34px/1 var(--f-display);letter-spacing:.02em;padding:8px 12px;border-radius:14px;background:var(--paper);white-space:nowrap}.mi-mid.pending{font:800 18px/1 var(--f-body);font-style:normal;background:var(--lime,var(--paper));padding:12px 14px}.mi-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin:0;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}.mi-kv>div{background:var(--paper);padding:10px 12px;display:grid;gap:3px;min-width:0}.mi-kv>div.w{grid-column:1/-1}.mi-kv dt{font:600 11px/1.2 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.mi-kv dd{margin:0;font:600 14px/1.3 var(--f-body);overflow-wrap:anywhere}.mi-map{position:relative;display:block}.mi-mapcap{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 4px 0;flex-wrap:wrap}.mi-mapcap em{font-style:normal;font-weight:700;color:var(--blue,var(--accent));font-size:13px}.mi-sec{display:grid;gap:8px}.mi-notes{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}@media (max-width:420px){.mi-mid{font-size:28px}.mi-teams{gap:8px;padding:16px 8px}}
 .inv-warn{border-color:var(--warn);background:var(--warn-bg)}.inv-warn h4{color:var(--warn)}
 .cpl{gap:10px}.cpl .cpl-amt{font:800 16px/1 var(--f-body);white-space:nowrap}.cpl.pending{opacity:.7}
+/* Parent activity (owner) */.pa-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.pa-tools .search{flex:1 1 240px;max-width:380px}.pa-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}.pa-row:last-child{border-bottom:0}.pa-main{flex:1;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;background:none;border:0;padding:0;margin:0;text-align:start;color:inherit;font:inherit;cursor:pointer}.pa-main:hover .pa-t{text-decoration:underline;text-underline-offset:3px}.pa-w{display:grid;gap:3px;min-width:0}.pa-t{font-weight:600;font-size:15px}.pa-s{font-size:12.5px;color:var(--muted)}.pa-pages{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.pa-pages .tag{font-size:11px}.pa-when{display:grid;justify-items:end;gap:5px;text-align:end}.pa-last{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13.5px;white-space:nowrap}.pa-last i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--faint)}.pa-last.ok i{background:var(--ok)}.pa-last.warn i{background:var(--warn)}.pa-last.bad i{background:var(--bad)}.pa-last.none{color:var(--muted)}.pa-days{font-size:12px;color:var(--muted)}.pa-strip{display:inline-grid;grid-auto-flow:column;grid-auto-columns:5px;gap:2px;height:14px}.pa-strip i{border-radius:2px;background:var(--line)}.pa-strip i.on{background:var(--ok)}.pa-strip i.fut{opacity:.4}.pa-strip i.now{box-shadow:inset 0 0 0 1.5px var(--fg)}.pa-d{display:grid;gap:4px}.pa-kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.pa-kv div{background:var(--paper-2);border-radius:10px;padding:10px 12px;display:grid;gap:3px}.pa-kv span{font-size:12px;color:var(--muted)}.pa-kv b{font-size:14.5px}.pa-h{margin:14px 0 6px;font-size:13px;color:var(--muted);font-weight:600}.pa-mrow{display:grid;grid-template-columns:72px minmax(0,1fr) 28px;align-items:center;gap:10px;padding:3px 0;font-size:13px}.pa-mrow b{text-align:end}.pa-bars{display:grid;gap:7px}.pa-bar{display:grid;grid-template-columns:130px minmax(0,1fr) 34px;align-items:center;gap:10px;font-size:13px}.pa-bar i{height:8px;border-radius:5px;background:linear-gradient(90deg,var(--accent) calc(var(--p)*100%),var(--line) 0)}.pa-bar b{text-align:end}@media (max-width:760px){.pa-row{flex-wrap:wrap;padding:12px}.pa-main{flex:1 1 100%;grid-template-columns:auto minmax(0,1fr);gap:12px}.pa-when{grid-column:2;justify-items:start;text-align:start}.pa-wa{margin-inline-start:54px}.pa-bar{grid-template-columns:104px minmax(0,1fr) 30px}}
 </style>
 </head>
 <body>
@@ -124,7 +125,7 @@ me:{id:null},isOwner:false,canEdit:false,canWrite:null,
 month:monthOf(today()),date:today(),route:'overview',ui:{},drawer:null,readOnly:false,requested:false};
 const D={config:null,finance:null,expenses:[],repPayments:[],repExpenses:[],invPays:[],players:[],coaches:[],schedule:[],sessions:[],confirmations:{},payments:[],billing:{},
 competitions:[],matches:[],compPayments:[],apparelItems:[],apparelOrders:[],announcements:[],staffAnnouncements:[],
-tasks:[],taskStatus:{},drills:[],catalog:[],members:{},requests:[],ratingsLatest:{},kidNotes:{},book:null,guideInfo:null,resets:[],progress:[],ratings:[],playerPayments:[],potm:[],potmVotes:[],profiles:{},staffCards:{}};
+tasks:[],taskStatus:{},drills:[],catalog:[],members:{},requests:[],ratingsLatest:{},kidNotes:{},book:null,guideInfo:null,resets:[],progress:[],ratings:[],playerPayments:[],potm:[],potmVotes:[],profiles:{},staffCards:{},activity:{}};
 const LOADED=new Set();
 let Store=null, USER=null, ASSETS=null, DL=null;
 const cfg=()=>({...DEFAULT_CONFIG,...(D.config||{})});
@@ -201,7 +202,7 @@ subCol('compPayments','compPayments');subCol('apparelItems','apparelItems');subC
 subCol('ratingsLatest','ratingsLatest',{},rows=>{setTimeout(pfGroupBackfill,0);return toMap(rows)});
 }
 if(R==='parent')wireKids(true);
-if(R==='owner'){subCol('requests','requests');if(PLATFORM.canResetLogin)subCol('resets','resets')}
+if(R==='owner'){subCol('requests','requests');if(PLATFORM.canResetLogin)subCol('resets','resets');if(S.mode==='preview'||(typeof FS!=='undefined'&&FS))subCol('activity','activity',{},toMap)}
 wireMe();
 wireMonth();
 }
@@ -281,6 +282,7 @@ const PAGES=[
 {id:'announcements',label:'Announcements',sec:'Academy',roles:['owner','admin','coach','parent','social']},
 {id:'tasks',label:'Tasks',sec:'Academy',roles:['owner','admin','coach']},
 {id:'kits',label:'Kits & apparel',sec:'Academy',roles:['coach','parent','guest']},
+{id:'parents',label:'Parent activity',sec:'Academy',roles:['owner']},
 {id:'access',label:'Team & settings',sec:'Academy',roles:['owner']},
 {id:'me',label:'My profile',sec:'',roles:['owner','admin','coach','parent','social','guest'],menu:[]},
 ];
@@ -327,6 +329,32 @@ function go(route,replace){S.route=route;S.ui={};closeNav();if(replace)history.r
 window.addEventListener('hashchange',()=>{const r=location.hash.slice(1);if(r&&r!==S.route&&PAGES.some(p=>p.id===r)){S.route=r;S.ui={};closeNav();render();window.scrollTo(0,0)}});
 function closeNav(){const a=$('.app');if(a&&a.classList.contains('nav-open')){a.classList.remove('nav-open');if(S.mode!=='loading')renderTabbar(navBadges())}}
 
+/* ---------- parent activity notes ----------
+A parent's phone keeps one small note in activity/{uid}: when they last opened the app, on which days,
+and how often they looked at each page. Page counts are saved together, a few seconds later, so it
+costs one write per visit or so. Only the owner reads the notes (Parent activity page). */
+const ACTV={uid:null,open:0,q:{},t:0,hid:0,route:null};
+function actvOn(){return S.mode==='live'&&typeof FS!=='undefined'&&!!FS&&!!S.me.id&&!S.isOwner&&!S.viewAs&&S.role==='parent'}
+function actvSoon(ms){clearTimeout(ACTV.t);ACTV.t=setTimeout(actvFlush,ms)}
+// a new visit counts once in 30 minutes (a reload or a new version of the app is the same visit)
+function actvMarkOpen(){let last=0;const k='axi-actv:'+S.me.id;try{last=Number(localStorage.getItem(k))||0;localStorage.setItem(k,String(Date.now()))}catch(e){}if(Date.now()-last>30*60e3)ACTV.open=1}
+function actvStart(){if(!actvOn())return;ACTV.uid=S.me.id;actvMarkOpen();ACTV.route=S.route;ACTV.q[S.route]=(ACTV.q[S.route]||0)+1;actvSoon(4000)}
+function actvRoute(){if(!actvOn())return;if(ACTV.uid!==S.me.id)return actvStart();if(S.route===ACTV.route)return;ACTV.route=S.route;ACTV.q[S.route]=(ACTV.q[S.route]||0)+1;actvSoon(15000)}
+function actvFlush(){
+clearTimeout(ACTV.t);
+if(!actvOn()||ACTV.uid!==S.me.id){ACTV.q={};ACTV.open=0;return}
+const inc=firebase.firestore.FieldValue.increment,n=new Date();
+const d={name:String(myName()||'').slice(0,80),last:Date.now(),lang:String(LANG||'en').slice(0,5),device:innerWidth<=920?'phone':'computer'};
+if(ACTV.open){d.opens=inc(1);d.days={[monthOf(today())]:{[String(n.getDate())]:inc(1)}};ACTV.open=0}
+const pg={};Object.keys(ACTV.q).forEach(k=>{if(/^[a-z][a-zA-Z0-9]{0,30}$/.test(k))pg[k]=inc(ACTV.q[k])});ACTV.q={};
+if(Object.keys(pg).length)d.pages=pg;
+FS.doc('activity/'+S.me.id).set(d,{merge:true}).catch(()=>{});
+}
+document.addEventListener('visibilitychange',()=>{
+if(document.visibilityState==='hidden'){ACTV.hid=Date.now();if(ACTV.open||Object.keys(ACTV.q).length)actvFlush()}
+else{const away=ACTV.hid&&Date.now()-ACTV.hid>30*60e3;ACTV.hid=0;if(away&&actvOn()){ACTV.uid=null;ACTV.route=null;actvStart()}}
+});
+
 /* ---------- render loop ---------- */
 let rq=0;
 function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;doRender()})}
@@ -338,6 +366,7 @@ if(id){const n=document.getElementById(id);if(n){n.focus();try{if(ss!=null)n.set
 }
 const PAGE_RENDER={};
 function doRender(){
+try{actvRoute()}catch(e){}
 renderRail();if(typeof bookGuard==='function')bookGuard();if(typeof guideGuard==='function')guideGuard();
 const main=$('#main');
 if(S.mode==='loading'){main.innerHTML=`<div class="loading"><div class="ld-ball">${ART.ball}</div><div class="l">Opening ${esc(cfg().short)}</div></div>`;return}
@@ -450,6 +479,7 @@ return `<a href="#${t.to}" class="${on?'on':''}" data-act="go" data-r="${t.to}" 
 }
 /* line icons for the menu */
 const NI={
+pulse:'<path d="M3 12h3.5l2.5-6 4 12 2.5-6H21"/>',
 home:'<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>',
 cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
 calok:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15.2l2 2 4-4"/>',
@@ -473,7 +503,7 @@ whistle:'<circle cx="9" cy="14.5" r="5"/><path d="M12.8 11.3 21 8.2v4.3l-6.9 1.6
 chart:'<path d="M4 19.5h16M6.5 15.5l4-4 3 3 5-6.2M15 8.3h3.5v3.5"/>',
 cone:'<path d="M9.6 4h4.8l4 15H5.6zM7.6 11h8.8M6.4 15.4h11.2M3.5 19.5h17"/>',
 };
-const NAV_ICON={fieldmap:'map',overview:'home',family:'home',checkin:'pin',guide:'book',attendance:'calok',training:'calok',plans:'board',coaching:'board',mysessions:'cal',schedule:'cal',drills:'cone',players:'people',squad:'people',progress:'chart',coaches:'whistle',potm:'star',money:'cash',finance:'cash',apparel:'shirt',competitions:'cup',matches:'ball',methodology:'compass',ask:'chat',announcements:'mega',tasks:'list',kits:'shirt',access:'sliders',more:'more'};
+const NAV_ICON={fieldmap:'map',overview:'home',family:'home',checkin:'pin',guide:'book',attendance:'calok',training:'calok',plans:'board',coaching:'board',mysessions:'cal',schedule:'cal',drills:'cone',players:'people',squad:'people',progress:'chart',coaches:'whistle',potm:'star',money:'cash',finance:'cash',apparel:'shirt',competitions:'cup',matches:'ball',methodology:'compass',ask:'chat',announcements:'mega',tasks:'list',kits:'shirt',access:'sliders',parents:'pulse',more:'more'};
 const navIcon=id=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NI[NAV_ICON[id]||'home']}</svg>`;
 /* home pages: three big colourful shortcuts under the hero */
 const HOME_TILES={owner:[['attendance','Attendance'],['finance','Payments'],['matches','Match centre']],admin:[['attendance','Attendance'],['finance','Payments'],['matches','Match centre']],social:[['competitions','Competitions'],['potm','Top player'],['announcements','News']],guest:[['schedule','Training times'],['fieldmap','Field map'],['ask','Ask us']]};
@@ -2241,6 +2271,88 @@ delTask:d=>{$$('.scrim').pop()?.remove();confirmBox('Delete task','Delete this t
 });
 
 /* ---------- TEAM & SETTINGS ---------- */
+/* ---------- PARENT ACTIVITY (owner only) ---------- */
+const PA_PAGE={family:'Home',schedule:'Training times',fieldmap:'Field map',potm:'Player of the month',matches:'Matches',ask:'Ask Atelier XI',announcements:'News',kits:'Kits',guide:'Parent Guide',me:'My profile'};
+const paPageName=k=>PA_PAGE[k]||((PAGES.find(p=>p.id===k)||{}).label)||k;
+const paDays=(a,m)=>{const d=a&&a.days&&a.days[m];return d?Object.keys(d).filter(k=>Number(d[k])>0).map(Number).filter(n=>n>=1&&n<=31).sort((x,y)=>x-y):[]};
+const paTone=ts=>!ts?'none':Date.now()-ts<=7*864e5?'ok':Date.now()-ts<=30*864e5?'warn':'bad';
+const paLink=()=>/atelier-xi\.com$/.test(location.hostname)?location.origin+'/':'https://atelier-xi.com/';
+function paAgo(ts){
+if(!ts)return 'Not seen yet';const dd=ds(new Date(ts)),t=today();
+if(dd===t)return 'Today, '+fmtTime(ts);if(dd===addDays(t,-1))return 'Yesterday, '+fmtTime(ts);
+const n=Math.round((parseD(t)-parseD(dd))/864e5);if(n<7)return n+' days ago';if(n<35){const w=Math.floor(n/7);return w+(w===1?' week ago':' weeks ago')}return fmtDateY(dd);
+}
+function paFirst(list){let f='';list.forEach(a=>Object.keys((a&&a.days)||{}).forEach(mk=>Object.keys(a.days[mk]||{}).forEach(d=>{const x=mk+'-'+pad(Number(d));if(!f||x<f)f=x})));return f}
+// parent accounts (not the old logins left after a password reset), with their note, children and phone
+function paRows(){
+const mem=D.members||{},old=new Set();Object.values(mem).forEach(x=>((x&&x.aliases)||[]).forEach(a=>old.add(a)));
+return Object.entries(mem).filter(([id,m])=>m&&!old.has(id)&&memberRoles(m).includes('parent')).map(([id,m])=>{
+const a=(D.activity||{})[id]||null,kids=(m.childIds||[]).map(k=>byId(D.players,k)).filter(Boolean),p=prof(id);
+const name=(p&&p.name)||m.label||(a&&a.name)||(kids[0]&&kids[0].parentName)||'Parent';
+const phone=(p&&p.phone)||m.phone||((kids.find(k=>k.parentPhone)||{}).parentPhone)||'';
+return {id,m,a,kids,name,phone,last:Number(a&&a.last)||0}});
+}
+// active players no parent account is linked to, one row per family (same parent phone)
+function paNoAccount(){
+const linked=new Set();Object.values(D.members||{}).forEach(m=>{if(m&&memberRoles(m).includes('parent'))(m.childIds||[]).forEach(k=>linked.add(k))});
+const fam={};D.players.filter(p=>p.status==='active'&&!linked.has(p.id)).forEach(p=>{const key=waNumber(p.parentPhone||'')||('n-'+p.id);(fam[key]=fam[key]||{key,name:p.parentName||'',phone:p.parentPhone||'',kids:[]}).kids.push(p)});
+return Object.values(fam).sort(by(f=>(f.kids[0].group||'')+f.kids[0].name));
+}
+function paStrip(a,m){const n=daysInMonth(m),on=new Set(paDays(a,m)),t=today();let h='';for(let i=1;i<=n;i++){const d=m+'-'+pad(i);h+=`<i class="${on.has(i)?'on':''}${d>t?' fut':''}${d===t?' now':''}"></i>`}return `<span class="pa-strip" aria-hidden="true">${h}</span>`}
+const paTop=(a,n=3)=>Object.entries((a&&a.pages)||{}).filter(([,v])=>Number(v)>0).sort((x,y)=>y[1]-x[1]).slice(0,n);
+const paKids=kids=>kids.map(k=>`${esc(k.name)} <span class="faint">${esc(k.group||'')}</span>`).join(', ');
+function paRow(r,m){
+const a=r.a,days=paDays(a,m),top=paTop(a),tone=paTone(r.last);
+return `<article class="pa-row"><button class="pa-main" data-act="paOpen" data-id="${esc(r.id)}">${face(r.id,r.name)}<span class="pa-w"><span class="pa-t">${esc(r.name)}</span><span class="pa-s">Parent of ${r.kids.length?paKids(r.kids):esc(r.m.parentOf||'—')}</span>${top.length?`<span class="pa-pages">${top.map(([k,v])=>`<span class="tag">${esc(paPageName(k))} · ${Number(v)}</span>`).join('')}</span>`:''}</span>
+<span class="pa-when"><span class="pa-last ${tone}"><i></i>${esc(paAgo(r.last))}</span><span class="pa-days">${days.length} ${days.length===1?'day':'days'} in ${esc(fmtMonthShort(m))}</span>${paStrip(a,m)}</span></button>
+${r.phone?`<button class="btn sm pa-wa" data-act="paWa" data-id="${esc(r.id)}" aria-label="WhatsApp ${esc(r.name)}">${ICON.wa||''} WhatsApp</button>`:''}</article>`;
+}
+PAGE_RENDER.parents=()=>{
+const m=S.month,rows=paRows(),now=Date.now(),none=paNoAccount(),first=paFirst(Object.values(D.activity||{}));
+const isWk=r=>r.last&&now-r.last<=7*864e5,isAway=r=>r.last&&now-r.last>30*864e5;
+const wk=rows.filter(isWk).length,notSeen=rows.filter(r=>!r.last).length,away=rows.filter(isAway).length;
+const tb=tabs('paTab',[['acc','Accounts',rows.length],['none','No account yet',none.length]],'acc');
+let body='';
+if(tb.cur==='none'){
+body=panel({title:'Families with no account yet',count:none.length,body:none.length?`<div class="list">${none.map(f=>`<div class="li">${avatar({name:f.name||f.kids[0].name})}<div class="grow"><div class="t">${esc(f.name||'Parent not recorded')}</div><div class="s">Parent of ${paKids(f.kids)}${f.phone?' · '+esc(f.phone):''}</div></div>${f.phone?`<button class="btn sm" data-act="paInvite" data-k="${esc(f.key)}">${ICON.wa||''} Invite</button>`:'<span class="pill plain">No phone</span>'}</div>`).join('')}</div>`:`<div class="empty" style="padding:22px"><p>Every active player is linked to a parent account.</p></div>`,
+foot:'Active players with no parent account linked to them. Invite opens WhatsApp with the app link and how to sign up.'});
+}else{
+const f=S.ui.paf||'all',q=String(S.ui.paq||'').trim().toLowerCase();
+let list=rows.filter(r=>f==='week'?isWk(r):f==='away'?isAway(r):f==='none'?!r.last:true);
+if(q)list=list.filter(r=>(r.name+' '+r.kids.map(k=>k.name).join(' ')+' '+(r.m.parentOf||'')).toLowerCase().includes(q));
+list.sort((x,y)=>(y.last-x.last)||x.name.localeCompare(y.name));
+body=`<div class="pa-tools"><label class="search"><span class="sr">Search parents</span>${ICON.search}<input class="input" id="paSearch" placeholder="Search parent or child" value="${esc(S.ui.paq||'')}" data-input="ui" data-k="paq"></label>${chips('paf',[['all','All'],['week','Seen this week'],['away','Away 30+ days'],['none','Not seen yet']],'all','Show')}</div>`+
+panel({title:'Parents',count:list.length,body:list.length?`<div class="pa-list">${list.map(r=>paRow(r,m)).join('')}</div>`:`<div class="empty" style="padding:22px"><p>${rows.length?'No parent matches.':'No parent accounts yet. Parents appear here once you approve them in Team & settings.'}</p></div>`,
+foot:`Days opened are for ${esc(fmtMonth(m))}; the month arrows above show another month. Tap a parent for the full picture.`});
+}
+return titleBlock({sec:'Academy · Parent activity',title:'Parent activity',note:`When each parent last opened the app and what they look at. Only you can see this page.${first?` Notes started on ${esc(fmtDateY(first))}.`:' Parents appear here once they open the new version of the app.'}`,cells:[['Parents',rows.length]]})+
+`<div class="kpis">${kpi('Parent accounts',rows.length,esc(none.length?`${none.length} ${none.length===1?'family has':'families have'} no account yet`:'Every family has an account'))}${kpi('Seen this week',`${wk}<small> / ${rows.length}</small>`,'Opened the app in the last 7 days',rows.length?wk/rows.length:0,'ok')}${kpi('Not seen yet',notSeen,'No visit noted since the notes started')}${kpi('Away 30+ days',away,'Last visit more than a month ago')}</div>`+
+tb.html+body;
+};
+Object.assign(ACT,{
+paOpen:d=>{
+const r=paRows().find(x=>x.id===d.id);if(!r)return;const a=r.a||{},pages=paTop(a,20),max=pages.length?Number(pages[0][1])||1:1,first=paFirst([a]);
+const uses=[{en:'English',fr:'French',ar:'Arabic'}[a.lang]||'',{phone:'Phone',computer:'Computer'}[a.device]||''].filter(Boolean).join(' · ');
+modal({title:r.name,body:`<div class="pa-d">
+<p class="muted small" style="margin:0">Parent of ${r.kids.length?paKids(r.kids):esc(r.m.parentOf||'—')}${r.phone?' · '+esc(r.phone):''}</p>
+<div class="pa-kv"><div><span>Last opened</span><b>${r.last?esc(fmtDay(ds(new Date(r.last)))+', '+fmtTime(r.last)):'Not seen yet'}</b></div><div><span>Visits</span><b>${Number(a.opens)||0}</b></div><div><span>First noted</span><b>${first?esc(fmtDateY(first)):'—'}</b></div><div><span>Uses</span><b>${esc(uses||'—')}</b></div></div>
+<h4 class="pa-h">Days opened</h4>${[0,1,2].map(i=>addMonths(S.month,-i)).map(mm=>`<div class="pa-mrow"><span>${esc(fmtMonthShort(mm))}</span>${paStrip(a,mm)}<b>${paDays(a,mm).length}</b></div>`).join('')}
+<h4 class="pa-h">Pages looked at</h4>${pages.length?`<div class="pa-bars">${pages.map(([k,v])=>`<div class="pa-bar"><span>${esc(paPageName(k))}</span><i style="--p:${Math.min(1,Number(v)/max)}"></i><b>${Number(v)}</b></div>`).join('')}</div>`:'<p class="muted small" style="margin:0">Nothing noted yet.</p>'}
+</div>`,extra:r.phone?`<button type="button" class="btn" data-act="paWa" data-id="${esc(r.id)}">${ICON.wa||''} WhatsApp</button>`:''});
+},
+paWa:d=>{
+const r=paRows().find(x=>x.id===d.id);if(!r||!r.phone)return;const fn=String(r.name).split(/\s+/)[0],c=cfg().short||'Atelier XI';
+const kids=r.kids.map(k=>String(k.name).split(/\s+/)[0]).join(' and ')||'your child';
+const txt=r.last?`Hello ${fn}, this is ${c}.`:`Hello ${fn}, this is ${c}. Training times, matches and news for ${kids} are all in our app: ${paLink()} Sign in with the name and password you chose.`;
+waOpen(waChatUrl(waNumber(r.phone),txt));
+},
+paInvite:d=>{
+const f=paNoAccount().find(x=>x.key===d.k);if(!f||!f.phone)return;const fn=String(f.name||'').split(/\s+/)[0],c=cfg().short||'Atelier XI';
+const kids=f.kids.map(k=>String(k.name).split(/\s+/)[0]).join(' and ');
+waOpen(waChatUrl(waNumber(f.phone),`Hello${fn?' '+fn:''}, this is ${c}. Our app has ${kids}’s training times, matches and news. Open ${paLink()} tap “New here? Create an account” and write your child’s full name. We’ll approve it for you.`));
+},
+});
+
 PAGE_RENDER.access=()=>{
 const c=cfg(),f=fin();
 const members=Object.entries(D.members).filter(([id])=>id!==S.me.id).sort(by(([,m])=>m.role));
@@ -6708,7 +6820,7 @@ render();
 /* new versions: GitHub Pages lets phones keep the old page for up to 10 minutes after an upload.
 The app looks for a newer copy when it opens (and reloads once by itself) and each time it comes
 back on screen (reloads if no window is open, otherwise offers a Refresh button). */
-const BUILD_ID='1794493117';
+const BUILD_ID='1795995886';
 let updBusy=0,updOffered=0;
 async function checkUpdate(opening){
 if(updBusy||updOffered||!/^https?:$/.test(location.protocol)||/__BUILD/.test(BUILD_ID))return;updBusy=1;
