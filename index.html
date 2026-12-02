@@ -5604,7 +5604,7 @@ A parent turns them on once per phone: the phone's notification address goes in 
 The owner and administration send reminders from a training session or a match. A small service in Firebase
 ("remind", europe-west1) sends them in each parent's app language, with their child's name.
 On iPhone they only work once the app is on the Home Screen and opened from there. */
-const PUSH={vapid:'BLDWf1o4nGWA20nYailTTEkMOxXHTvA6azyEHwbbf9H_uo63fZaXW2TOsbbHm2R_RN60Y1uZ72S4SQpS33tM-oI',url:'',sw:'/firebase-messaging-sw.js'};
+const PUSH={vapid:'BLDWf1o4nGWA20nYailTTEkMOxXHTvA6azyEHwbbf9H_uo63fZaXW2TOsbbHm2R_RN60Y1uZ72S4SQpS33tM-oI',url:'https://script.google.com/macros/s/AKfycbzY5MRIcY1j3NoEKHW_ckyjaObDjQnu9x6t3Qv9I6KuVZgPOIwrsk6Uma_cNFRvDYkk/exec',sw:'/firebase-messaging-sw.js'};
 const ICON_BELL='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
@@ -7142,7 +7142,7 @@ S.authSeen=1;
 /* new versions: GitHub Pages lets phones keep the old page for up to 10 minutes after an upload.
 The app looks for a newer copy when it opens (and reloads once by itself) and each time it comes
 back on screen (reloads if no window is open, otherwise offers a Refresh button). */
-const BUILD_ID='1796227056';
+const BUILD_ID='1796233618';
 let updBusy=0,updOffered=0;
 async function checkUpdate(opening){
 if(updBusy||updOffered||!/^https?:$/.test(location.protocol)||/__BUILD/.test(BUILD_ID))return;updBusy=1;
