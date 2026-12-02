@@ -105,8 +105,12 @@ const OPP_LOGOS=[
 {re:/\be[\s.]?f[\s.]?p\b|\b(eleven|11)\s*(football\s*)?pro\b|eleven\s+football|\b11\s+football|اليفن|ايليفن/i,src:IMG.oppEFP},                                                                                       // Eleven Football Pro · EFP
 {re:/salam|z[gh]+[ao]rta|زغرتا|السلام/i,src:IMG.oppSalam},
 {re:/\bc[\s.]?f[\s.]?c\b/i,src:IMG.oppCFC},
-{re:/\bs[\s.]?f[\s.]?a\b/i,src:IMG.oppSFA}]; // Salam Zgharta (any "Salam" or "Zgharta" team)
-const oppLogo=n=>{const s=String(n||'').normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g,''),o=s&&OPP_LOGOS.find(x=>x.re.test(s));return o?o.src:''};
+{re:/strike/i,src:IMG.oppSFA},
+// "SFA" depends on the competition: Gen Alpha = Salam Zgharta Football Academy, Rise Cup = Strike Football Academy
+{re:/\bs[\s.]?f[\s.]?a\b/i,comp:/gen\s*-?\s*alpha/i,src:IMG.oppSalam},
+{re:/\bs[\s.]?f[\s.]?a\b/i,comp:/rise/i,src:IMG.oppSFA}]; // Salam Zgharta (any "Salam" or "Zgharta" team)
+const oppLogo=(n,m)=>{const s=String(n||'').normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g,'');if(!s)return '';
+const cn=m?String((m.competitionId&&(byId(D.competitions,m.competitionId)||{}).name)||m.competition||''):'';const o=OPP_LOGOS.find(x=>x.re.test(s)&&(!x.comp||x.comp.test(cn)));return o?o.src:''};
 const pct=(a,b)=>b?Math.round(a/b*100):null;
 const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:0};
 const csvList=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
@@ -1748,7 +1752,7 @@ const teamFeeOf=t=>t&&t.fee!=null&&t.fee!==''?num(t.fee):0;
 function teamPaid(cid,tid,pid){const c=byId(D.competitions,cid);return sum(D.compPayments.filter(p=>p.competitionId===cid&&p.playerId===pid&&p.direction!=='out'&&compPayTid(c,p)===tid),p=>p.amount)}
 function fixtureRow(m,o={}){
 const comp=byId(D.competitions,m.competitionId);const us=cfg().short;const home=m.homeAway!=='away';
-const L=home?us:m.opponent,R=home?m.opponent:us;const ol=oppLogo(m.opponent);
+const L=home?us:m.opponent,R=home?m.opponent:us;const ol=oppLogo(m.opponent,m);
 // badges beside the names: our crest (navy or white to suit the theme), their logo when known, else their initials
 const usB=`<span class="fx-logo"><img class="only-light" src="${IMG.crestN}" alt=""><img class="only-dark" src="${IMG.crestW}" alt=""></span>`;
 const opB=ol?`<span class="fx-logo"><img src="${ol}" alt=""></span>`:`<span class="fx-logo fx-ini" aria-hidden="true">${esc(initials(m.opponent))}</span>`;
@@ -1794,7 +1798,7 @@ return `<div class="fdet">${when}${where}${it(home?FD_IC.home:FD_IC.bus,home?'At
 ACT.matchInfo=d=>{
 const m=byId(D.matches,d.id);if(!m)return;
 const comp=byId(D.competitions,m.competitionId),home=m.homeAway!=='away',us=cfg().short,f=matchField(m),cs=matchCoaches(m);
-const L=home?us:m.opponent,R=home?m.opponent:us,ol=oppLogo(m.opponent);
+const L=home?us:m.opponent,R=home?m.opponent:us,ol=oppLogo(m.opponent,m);
 const usB=`<span class="mi-crest"><img class="only-light" src="${IMG.crestN}" alt=""><img class="only-dark" src="${IMG.crestW}" alt=""></span>`;
 const opB=ol?`<span class="mi-crest"><img src="${ol}" alt=""></span>`:`<span class="mi-crest mi-ini" aria-hidden="true">${esc(initials(m.opponent||''))}</span>`;
 const played=m.status==='ft'||m.status==='live';
@@ -2021,7 +2025,7 @@ const results=D.matches.filter(m=>m.status==='ft'&&(!g||matchGroup(m)===g)).sort
 const comps=D.competitions.filter(c=>!g||compTeams(c).some(t=>t.group===g)).sort(by(c=>({ongoing:0,upcoming:1,finished:2}[compState(c)])+(c.start||'')));
 const lastWinner=D.potm.filter(x=>x.status==='closed'&&x.winner).sort(by(x=>x.id,-1))[0];
 let hero='';
-if(next){const comp=byId(D.competitions,next.competitionId);const home=next.homeAway!=='away';const us=`<div class="side"><img class="only-light" src="${IMG.crestN}" alt=""><img class="only-dark" src="${IMG.crestW}" alt=""><div class="nm">${esc(cfg().short)}</div></div>`;const them=`<div class="side">${oppLogo(next.opponent)?`<img src="${oppLogo(next.opponent)}" alt="">`:`<div class="crestbox">${esc(initials(next.opponent))}</div>`}<div class="nm">${esc(next.opponent)}</div></div>`;
+if(next){const comp=byId(D.competitions,next.competitionId);const home=next.homeAway!=='away';const us=`<div class="side"><img class="only-light" src="${IMG.crestN}" alt=""><img class="only-dark" src="${IMG.crestW}" alt=""><div class="nm">${esc(cfg().short)}</div></div>`;const them=`<div class="side">${oppLogo(next.opponent,next)?`<img src="${oppLogo(next.opponent,next)}" alt="">`:`<div class="crestbox">${esc(initials(next.opponent))}</div>`}<div class="nm">${esc(next.opponent)}</div></div>`;
 const live=next.status==='live';const days=Math.round((parseD(next.date)-parseD(today()))/864e5);
 const hAct=matchTapAct(next,{open:true});
 hero=`<section class="nextmatch ${hAct?'click':''}" ${hAct?`data-act="${hAct}" data-id="${next.id}" role="button" tabindex="0" title="${hAct==='editMatch'?'Edit match':hAct==='matchMedia'?'Match-day picture':'Match details'}"`:''}>${home?us:them}<div class="mid"><span class="kick">${live?'<span class="pill live">Live</span>':days===0?'Today':days===1?'Tomorrow':`In ${days} days`}</span><div class="big">${live?(home?`${num(next.ourScore)}–${num(next.theirScore)}`:`${num(next.theirScore)}–${num(next.ourScore)}`):esc(next.time||'TBC')}</div><span class="kick">${esc(fmtDay(next.date))}${next.venue?' · '+esc(next.venue):''}</span><span class="tag">${compLogo(comp,'xs')}${esc(comp?comp.name:'')}${next.round?' · '+esc(next.round):''} · ${esc(matchLabel(next))}</span>${matchField(next)?`<button type="button" class="tag nm-field" data-act="showField" data-f="${matchField(next)}">${ICON_PIN} ${esc(fieldLabel(matchField(next)))}</button>`:''}</div>${home?them:us}<div class="nm-bg" aria-hidden="true">${ART.field}</div></section>${canMatchMsg(next)?`<div class="nm-acts"><button class="btn sm wa-btn" data-act="matchMsg" data-id="${next.id}">${S.role==='social'?`${ICON.cam} Match-day picture`:`${ICON.wa} WhatsApp message for this match`}</button></div>`:''}`}
@@ -6229,7 +6233,7 @@ await mpFonts();
 const w=MP_W,h=MP_H,M=72,ar=lang==='ar',both=lang==='both',L=k=>MP_L[k][ar?1:0];
 const K=shCanvas(w,h),{g,T,fit,wrap}=K;
 const comp=byId(D.competitions,m.competitionId);
-const [logo,clogo,ologo]=await Promise.all([shLogo(),mpImg(comp&&comp.logo),mpImg(oppLogo(m.opponent))]);
+const [logo,clogo,ologo]=await Promise.all([shLogo(),mpImg(comp&&comp.logo),mpImg(oppLogo(m.opponent,m))]);
 // text that may be Arabic: right font, right direction, no letter spacing
 const fontOf=(s,size,wt,fam)=>mpIsAr(s)?`${wt>=600?700:500} ${Math.round(size*(fam==='d'?.74:fam==='m'?1.05:1))}px ${MP_AR}`:`${wt} ${size}px ${SHF[fam]}`;
 const width=(s,size,wt,fam='d',ls=0)=>{s=String(s);g.font=fontOf(s,size,wt,fam);if('letterSpacing' in g)g.letterSpacing=(mpIsAr(s)?0:ls)+'px';const tw=g.measureText(s).width;if('letterSpacing' in g)g.letterSpacing='0px';return tw};
@@ -6368,7 +6372,7 @@ return {title:[comp&&comp.name,t&&t.name].filter(Boolean).join(' ')+' match',age
 async function ftPicture(m,o){
 await ftFonts();
 const w=FT_W,h=FT_H,cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');
-const [crest,mark,olg]=await Promise.all([shLogo(),mpImg(IMG.markW),mpImg(oppLogo(o.them)||oppLogo(m.opponent))]);
+const [crest,mark,olg]=await Promise.all([shLogo(),mpImg(IMG.markW),mpImg(oppLogo(o.them,m)||oppLogo(m.opponent,m))]);
 // background, then the photo area: white, or cut out so a photo can sit underneath
 g.fillStyle=FT_NAVY;g.fillRect(0,0,w,h);
 const D0=FT_DOME,t1=Math.PI+Math.acos(D0.cx/D0.a),t2=2*Math.PI-Math.acos((w-D0.cx)/D0.a);
@@ -6887,7 +6891,7 @@ S.authSeen=1;
 /* new versions: GitHub Pages lets phones keep the old page for up to 10 minutes after an upload.
 The app looks for a newer copy when it opens (and reloads once by itself) and each time it comes
 back on screen (reloads if no window is open, otherwise offers a Refresh button). */
-const BUILD_ID='1796204587';
+const BUILD_ID='1796204695';
 let updBusy=0,updOffered=0;
 async function checkUpdate(opening){
 if(updBusy||updOffered||!/^https?:$/.test(location.protocol)||/__BUILD/.test(BUILD_ID))return;updBusy=1;
