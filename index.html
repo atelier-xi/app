@@ -2066,8 +2066,8 @@ const saved=S.mode==='preview'?'Match saved · preview only':'Match saved';
 const offer=id=>{if(!isMgmtR(S.role))return;
 if(o.status==='scheduled')setTimeout(()=>toast(saved,false,{label:'Send on WhatsApp',fn:()=>ACT.matchMsg({id})}),30);
 else if(o.status==='ft'&&o.ourScore!=null&&o.theirScore!=null)setTimeout(()=>toast(saved,false,{label:'Full-time graphic',fn:()=>ACT.ftPic({id})}),30)};
-if(d.id){await W(()=>Store.update('matches/'+d.id,o),o.status==='scheduled'?null:'Match saved');offer(d.id);Promise.resolve().then(()=>Store.update('sessions/m_'+d.id,{date:o.date,month:monthOf(o.date),group:o.group||'',start:o.time||'',pitch:o.venue||'',coachIds:o.coachIds,title:`vs ${o.opponent||''}`})).catch(()=>{})}
-else{const id=await W(()=>Store.add('matches',{...o,createdAt:Date.now()}),o.status==='scheduled'?null:'Match added');if(id)offer(id)}}});
+if(d.id){await W(()=>Store.update('matches/'+d.id,o),o.status==='scheduled'?null:'Match saved');offer(d.id);matchNotifySocial({...o,id:d.id},m,false);Promise.resolve().then(()=>Store.update('sessions/m_'+d.id,{date:o.date,month:monthOf(o.date),group:o.group||'',start:o.time||'',pitch:o.venue||'',coachIds:o.coachIds,title:`vs ${o.opponent||''}`})).catch(()=>{})}
+else{const id=await W(()=>Store.add('matches',{...o,createdAt:Date.now()}),o.status==='scheduled'?null:'Match added');if(id){offer(id);matchNotifySocial({...o,id},m,true)}}}});
 },
 delMatch:d=>{$$('.scrim').pop()?.remove();confirmBox('Delete match','Delete this match? Parents will no longer see it.','Delete',()=>W(()=>Store.del('matches/'+d.id),'Match deleted'))},
 editCompPay:d=>{const x=d.id?byId(D.compPayments,d.id):d.p?{direction:'in',date:today(),method:'Cash',label:'Player contribution',playerId:d.p,amount:d.amt||'',teamId:d.t||''}:{direction:'out',date:today(),method:'Cash',teamId:d.t||''};
@@ -2340,13 +2340,13 @@ if(staff)list=list.concat(D.staffAnnouncements.map(a=>({...a,_c:'staffAnnounceme
 const f=S.ui.anf||'all';if(f!=='all')list=list.filter(a=>a._c===f);
 list.sort(by(a=>(a.pinned?'1':'0')+(a.date||'')+String(a.at||''),-1));
 return titleBlock({sec:'Academy · Announcements',title:'Announcements',month:false,cells:[['Posts',list.length]]})+
-`<div class="toolbar">${staff?chips('anf',[['all','All'],['announcements','Everyone'],['staffAnnouncements','Staff only']],'all','Audience'):'<span></span>'}${mg?`<button class="btn primary" data-act="editAnn">${ICON.plus} New announcement</button>`:''}</div>
+`<div class="toolbar">${staff?chips('anf',[['all','All'],['announcements','Everyone'],['staffAnnouncements','Staff only']],'all','Audience'):'<span></span>'}${mg?`<div class="row">${pushReady()?`<button class="btn" data-act="notify">${ICON_BELL}<span>Send notification</span></button>`:''}<button class="btn primary" data-act="editAnn">${ICON.plus} New announcement</button></div>`:''}</div>
 ${panel({title:'Noticeboard',body:list.length?list.map(a=>{const d=parseD(a.date||today());return `<article class="ann ${a.pinned?'pinned':''}"><div class="d"><b>${pad(d.getDate())}</b><span>${d.toLocaleDateString(LOC(),{month:'short'})} ${d.getFullYear()}</span></div><div style="min-width:0;display:grid;gap:8px"><div class="row">${a._c==='staffAnnouncements'?'<span class="tag">Staff only</span>':staff?'<span class="tag">Everyone</span>':''}${a.pinned?'<span class="pill solid plain">Pinned</span>':''}${mg?`<span class="sp"></span><button class="btn sm ghost" data-act="editAnn" data-id="${a.id}" data-c="${a._c}">${ICON.edit} Edit</button>`:''}</div><h3 style="margin:0;font:600 19px/1.25 var(--f-body);text-wrap:balance">${esc(a.title)}</h3><p style="margin:0;white-space:pre-wrap;color:var(--fg-2);max-width:70ch;overflow-wrap:anywhere">${esc(a.body||'')}</p></div></article>`}).join(''):empty('No announcements',mg?'Post news, schedule changes and reminders. Choose whether parents see them or only staff.':'Nothing posted yet.')})}`;
 };
 ACT.editAnn=d=>{const a=d.id?byId(d.c==='staffAnnouncements'?D.staffAnnouncements:D.announcements,d.id):{date:today()};
-modal({title:d.id?'Edit announcement':'New announcement',body:`${fld('Title',inp('title',a.title,'text','required'))}${fld('Message',`<textarea name="body" id="f_body" style="min-height:140px">${esc(a.body||'')}</textarea>`)}<div class="f2">${fld('Date',inp('date',a.date||today(),'date'))}${fld('Who sees it',sel('aud',[['announcements','Everyone, including parents'],['staffAnnouncements','Staff only']],d.c||'announcements',d.id?'disabled':''))}</div><label class="check"><input type="checkbox" name="pinned" id="f_pinned" ${a.pinned?'checked':''}> Pin to the top</label>`,
+modal({title:d.id?'Edit announcement':'New announcement',body:`${fld('Title',inp('title',a.title,'text','required'))}${fld('Message',`<textarea name="body" id="f_body" style="min-height:140px">${esc(a.body||'')}</textarea>`)}<div class="f2">${fld('Date',inp('date',a.date||today(),'date'))}${fld('Who sees it',sel('aud',[['announcements','Everyone, including parents'],['staffAnnouncements','Staff only']],d.c||'announcements',d.id?'disabled':''))}</div><label class="check"><input type="checkbox" name="pinned" id="f_pinned" ${a.pinned?'checked':''}> Pin to the top</label>${!d.id&&pushReady()?`<label class="check"><input type="checkbox" name="notify" id="f_notify" checked> Also send it as a notification</label>`:''}`,
 extra:d.id?`<button type="button" class="btn danger" data-act="delAnn" data-id="${d.id}" data-c="${d.c}">Delete</button>`:'',
-onSubmit:async f=>{if(!f.title)return 'Add a title.';const o={title:f.title,body:f.body,date:f.date||today(),pinned:!!f.pinned,...stamp()};const c=d.c||f.aud||'announcements';if(d.id)await W(()=>Store.update(c+'/'+d.id,o),'Saved');else await W(()=>Store.add(c,o),'Posted')}});
+onSubmit:async f=>{if(!f.title)return 'Add a title.';const o={title:f.title,body:f.body,date:f.date||today(),pinned:!!f.pinned,...stamp()};const c=d.c||f.aud||'announcements';if(d.id)await W(()=>Store.update(c+'/'+d.id,o),'Saved');else{await W(()=>Store.add(c,o),'Posted');if(f.notify)annNotify(c,o)}}});
 };
 ACT.delAnn=d=>{$$('.scrim').pop()?.remove();confirmBox('Delete announcement','Delete this announcement?','Delete',()=>W(()=>Store.del(d.c+'/'+d.id),'Deleted'))};
 
@@ -5728,8 +5728,43 @@ if(pushState()!=='on'){await ACT.pushOn();if(pushState()!=='on')return}
 try{const j=await remindSend({test:true,texts:{en:{title,body}},kind:'test',tag:'axi-test'});toast(j.sent?'Test sent to this phone':'This phone isn’t registered yet. Try again in a moment.',!j.sent)}
 catch(e){toast(e.message||'Couldn’t send the test.',true)}
 };
-function remindResult(j){if(!j.parents)return 'None of these players has a parent account in the app yet.';const miss=j.parents-j.reached;
-return j.reached?`Sent to ${j.reached} parent${j.reached===1?'':'s'}${miss?` · ${miss} haven’t turned on notifications yet`:''}`:`None of the ${j.parents} parent${j.parents===1?'':'s'} has turned on notifications yet.`}
+function remindResult(j,staff){const n=j.people!=null?j.people:j.parents,w=x=>staff?(x===1?'person':'people'):(x===1?'parent':'parents');
+if(!n)return staff?'Nobody to send to yet: nobody with that role has an account in the app.':'None of these players has a parent account in the app yet.';const miss=n-j.reached;
+return j.reached?`Sent to ${j.reached} ${w(j.reached)}${miss?` · ${miss} haven’t turned on notifications yet`:''}`:`None of the ${n} ${w(n)} has turned on notifications yet.`}
+// everyone in the app with a role (coach, admin, social, parent)
+const rolePeople=r=>Object.entries(D.members||{}).filter(([,m])=>m&&[].concat(m.roles||[],m.role||[]).includes(r)).map(([u])=>u);
+const NOTIFY_TO=[['coach','Coaches'],['admin','Administration'],['social','Social media'],['parent','All parents']];
+// the owner and administration send a message to staff and/or parents
+ACT.notify=async()=>{
+let on=null;if(S.mode!=='preview'&&Store.getCol){try{const rows=await Store.getCol('pushTokens');on=new Set(rows.filter(r=>(r.list||[]).length).map(r=>r.id))}catch(e){}}
+const lab=(r,name)=>{const ids=rolePeople(r);return `${name} · ${ids.length}${on?` · ${ids.filter(u=>on.has(u)).length} with notifications on`:''}`};
+const groups=(cfg().groups||[]).filter(g=>playersInGroup(g).length);
+modal({title:'Send a notification',submit:'Send notification',extra:`<button type="button" class="btn" data-act="remindTest">${ICON_BELL}<span>Test on my phone</span></button>`,
+body:`<p class="muted small" style="margin:0">It arrives as a notification on the phones of people who turned notifications on.</p>
+${fld('Send to',`<div class="cpick notify-to">${NOTIFY_TO.map(([r,n])=>`<input type="checkbox" data-multi name="roles" id="f_nt_${r}" value="${r}"><label for="f_nt_${r}">${esc(lab(r,n))}</label>`).join('')}</div>`)}
+${groups.length?fld('Or the parents of one group',sel('grp',[['','No group'],...groups.map(g=>[g,g])],'')):''}
+${fld('Title',inp('title','','text','maxlength="90"'))}
+${fld('Message',`<textarea name="body" id="f_body" maxlength="300"></textarea>`)}`,
+onSubmit:async f=>{const roles=[].concat(f.roles||[]).filter(Boolean),ids=f.grp&&!roles.includes('parent')?playersInGroup(f.grp).map(p=>p.id):[];
+if(!roles.length&&!ids.length)return 'Choose who gets it.';const title=String(f.title||'').trim(),body=String(f.body||'').trim();if(!title)return 'Write a title.';
+if(S.mode==='preview'){const n=new Set([...roles.flatMap(rolePeople),...ids.flatMap(id=>parentsOf(id).map(([u])=>u))]).size;setTimeout(()=>toast(`Preview only: ${n} ${n===1?'person':'people'} would get it.`),30);return}
+try{const j=await remindSend({roles,playerIds:ids,texts:{en:{title,body}},kind:'message',tag:'axi-msg-'+Date.now()});setTimeout(()=>toast(remindResult(j,true)),30)}catch(e){return e.message||'Couldn’t send. Try again.'}}});
+};
+// a new announcement can also go out as a notification (staff only, or everyone)
+function annNotify(c,o){const roles=c==='staffAnnouncements'?['coach','admin','social']:['coach','admin','social','parent'];
+if(S.mode==='preview')return setTimeout(()=>toast(`Preview only: it would go to ${c==='staffAnnouncements'?'the staff':'everyone'} with notifications on.`),900);
+remindSend({roles,texts:{en:{title:String(o.title||'').slice(0,90),body:String(o.body||'').slice(0,300)}},kind:'announcement',tag:'axi-ann-'+Date.now()}).then(j=>setTimeout(()=>toast(remindResult(j,true)),900)).catch(e=>toast(e.message||'The notification couldn’t be sent.',true))}
+// a confirmed match (saved as scheduled: new, or its date, time, venue or opponent changed) goes to the social media manager
+function matchNotifySocial(o,prev,isNew){
+if(!pushReady()||o.status!=='scheduled')return;
+if(!isNew&&!['date','time','venue','opponent','status','competitionId','teamId'].some(k=>String((prev||{})[k]||'')!==String(o[k]||'')))return;
+if(!rolePeople('social').length&&S.mode!=='preview')return;
+const comp=byId(D.competitions,o.competitionId),lab=matchLabel({...(prev||{}),...o});
+const title=`${isNew?'New match':'Match updated'} · ${lab}`.slice(0,90);
+const body=[`vs ${o.opponent||'TBC'}`,fmtDay(o.date),o.time,o.venue,comp&&comp.name].filter(Boolean).join(' · ');
+if(S.mode==='preview')return;
+remindSend({roles:['social'],texts:{en:{title,body}},kind:'match',ref:String(o.id||''),tag:'axi-match-'+(o.id||'')}).catch(()=>{});
+}
 // the child's matches: their age group(s), plus any team they were picked for (e.g. a 2018 ADV player in the 2017 squad)
 function kidMatches(p){const gs=pGroups(p);const mine=m=>gs.includes(matchGroup(m))||((matchTeam(m)||{}).playerIds||[]).includes(p.id);const up=upcomingMatches().filter(mine);const res=D.matches.filter(m=>m.status==='ft'&&mine(m)).sort(by(m=>m.date+(m.time||''),-1)).slice(0,3);return {up,res}}
 const inSquad=(m,p)=>{const t=matchTeam(m);return !!(t&&(t.playerIds||[]).includes(p.id))};
@@ -7169,7 +7204,7 @@ S.authSeen=1;
 /* new versions: GitHub Pages lets phones keep the old page for up to 10 minutes after an upload.
 The app looks for a newer copy when it opens (and reloads once by itself) and each time it comes
 back on screen (reloads if no window is open, otherwise offers a Refresh button). */
-const BUILD_ID='1796240894';
+const BUILD_ID='1796241836';
 let updBusy=0,updOffered=0;
 async function checkUpdate(opening){
 if(updBusy||updOffered||!/^https?:$/.test(location.protocol)||/__BUILD/.test(BUILD_ID))return;updBusy=1;
