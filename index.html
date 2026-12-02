@@ -32,6 +32,7 @@ img{max-width:100%}
 /* parents confirm matches */.rsvp-comp{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:12px;color:var(--muted)}.rsvp-comp i{font-style:normal;font-weight:600}.rsvp-when span.rsvp-comp{font-size:12px}.fixture:has(+.avail-strip){border-bottom:0}.avail-strip{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;width:100%;padding:0 16px 12px;margin:0;border:0;border-bottom:1px solid var(--line-2);background:none;color:var(--fg);font:600 12px/1.3 var(--f-body);text-align:start;cursor:pointer}.avail-strip span{display:inline-flex;align-items:center;gap:4px}.avail-strip svg{width:12px;height:12px}.avail-strip .y{color:var(--ok)}.avail-strip .n{color:var(--bad)}.avail-strip .u{color:var(--muted)}.avail-strip b{margin-inline-start:auto;font-weight:600;color:var(--fg);white-space:nowrap}.avail-strip b i{font-style:normal}[dir=rtl] .avail-strip b i{display:inline-block;transform:scaleX(-1)}.avail-strip:hover b span{text-decoration:underline}.sess.match .rsvp-sum{margin-top:6px}
 /* phone notifications */.push-card{display:flex;align-items:flex-start;gap:12px;padding:16px 14px 16px 18px;margin-top:16px}.push-ic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--lime);color:#0B1730}.push-ic svg{width:18px;height:18px}.push-card b{display:block;font:800 12.5px/1.2 var(--f-body);letter-spacing:.12em;text-transform:uppercase;margin-top:2px}.push-card p{margin:6px 0 0;font-size:13.5px;color:var(--fg-2)}.push-acts{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}.push-acts .btn svg,.panel-h .btn svg{width:14px;height:14px}.push-x{flex:none;margin:-4px -2px 0 0;color:var(--muted)}.push-steps{margin:0;padding-inline-start:20px;display:grid;gap:10px;font-size:14.5px;line-height:1.4}.remind-bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 16px;border-radius:var(--r);background:var(--paper-2);font-size:13px;font-weight:600}.remind-bar>svg{flex:none;color:var(--hot)}.remind-bar span{flex:1;min-width:150px}
 .push-ask{text-align:center}.push-ask p{margin:0 0 10px}.push-ic.big{width:56px;height:56px;margin:2px auto 14px}.push-ic.big svg{width:26px;height:26px}.push-ask .push-steps{text-align:start;margin-top:6px}
+.fixture:has(+.fx-acts){border-bottom:0}.fx-acts{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:0 16px 12px;border-bottom:1px solid var(--line-2)}.fx-acts .avail-strip{flex:1 1 260px;width:auto;padding:0;border:0}.fx-acts>.btn{margin-inline-start:auto}.fx-acts .btn svg{width:14px;height:14px}
 </style>
 </head>
 <body>
@@ -1952,7 +1953,7 @@ ${selT?teamInline(c,selT):`<div class="panel">${empty('No categories yet','Add t
 const ms=all.filter(m=>!cf||inTeam(m,cf)).sort(by(m=>m.date+(m.time||'')));
 const up=ms.filter(m=>m.status!=='ft'),done=ms.filter(m=>m.status==='ft').reverse();
 body=`<div class="toolbar"><div class="row" style="flex:1">${catChips||'<span class="muted small">Parents see these in the Match centre as soon as you save.</span>'}</div>${mgc?`<button class="btn primary" data-act="editMatch" data-c="${c.id}" ${cf?`data-t="${esc(cf)}"`:''}>${ICON.plus} Add match${cft?' · '+esc(teamLabel(cft)):''}</button>`:''}</div>
-${panel({title:'Fixtures',count:up.length,body:up.length?(sn=>up.map(m=>fixtureRow(m,{click:mgc,comp:false,cat:ts.length>1&&!cf,coaches:isStaffR(S.role)})+availStrip(m,sn)).join(''))(new Set()):`<div class="empty" style="padding:22px"><p>No upcoming fixtures${cft?' for '+esc(teamLabel(cft)):''}.</p></div>`})}
+${panel({title:'Fixtures',count:up.length,body:up.length?(sn=>up.map(m=>fixtureRow(m,{click:mgc,comp:false,cat:ts.length>1&&!cf,coaches:isStaffR(S.role)})+fxActs(m,sn)).join(''))(new Set()):`<div class="empty" style="padding:22px"><p>No upcoming fixtures${cft?' for '+esc(teamLabel(cft)):''}.</p></div>`})}
 ${panel({title:'Results',count:done.length,body:done.length?done.map(m=>fixtureRow(m,{click:mgc,comp:false,cat:ts.length>1&&!cf,coaches:isStaffR(S.role)})).join(''):`<div class="empty" style="padding:22px"><p>No results yet. Open a fixture to enter the score.</p></div>`})}`;
 }else if(t.cur==='payments'){
 const px=D.compPayments.filter(x=>x.competitionId===c.id&&(!cf||compPayTid(c,x)===cf)).sort(by(x=>x.date||'',-1));
@@ -1988,7 +1989,7 @@ ${mg?(p.idDoc?`<button class="btn sm idb on" data-act="viewId" data-p="${p.id}" 
 ${mg?`<button class="btn sm ghost" data-act="teamRemove" data-c="${c.id}" data-t="${esc(t.id)}" data-p="${p.id}" aria-label="Remove ${esc(p.name)} from the squad" title="Remove from squad">✕</button>`:''}</div></div>`}).join('');
 return {head:`<div class="eyebrow">${esc(c.kind||'Competition')} · ${esc(c.name)}</div><h2>${esc(teamLabel(t))}</h2><div class="s"><span><b>${sq.length}</b> player${sq.length===1?'':'s'}</span><span>${r.w}W ${r.d}D ${r.l}L</span><span>Goals ${r.gf}:${r.ga}</span>${t.placement?`<span class="pill solid plain">${esc(t.placement)}</span>`:''}</div>`,
 body:(!isStaffR(S.role)?'':panel({title:'Squad',count:sq.length,actions:mg?`<button class="btn sm primary" data-act="teamPick" data-c="${c.id}" data-t="${esc(t.id)}">${ICON.plus} Pick players</button>`:'',body:sq.length?`<div class="list">${rows}</div>`:empty('No players yet',`Pick the kids playing in ${esc(teamLabel(t))}. You can add players from any age group.`,mg?`<button class="btn primary" data-act="teamPick" data-c="${c.id}" data-t="${esc(t.id)}">${ICON.plus} Pick players</button>`:''),foot:sq.length?[fee&&mg?`Contribution ${money(fee)} per player · ${money(coll)} collected of ${money(fee*sq.length)}.`:'',mg?`IDs on file: ${idsOn} of ${sq.length}.`:''].filter(Boolean).join(' '):''}))+
-panel({title:'Matches',count:ms.length,actions:mg?`<button class="btn sm" data-act="editMatch" data-c="${c.id}" data-t="${esc(t.id)}">${ICON.plus} Add match</button>`:'',body:ms.length?(sn=>ms.map(m=>fixtureRow(m,{click:mg,comp:false,cat:false,coaches:isStaffR(S.role)})+availStrip(m,sn)).join(''))(new Set()):`<div class="empty" style="padding:22px"><p>No matches for ${esc(teamLabel(t))} yet.</p></div>`})+
+panel({title:'Matches',count:ms.length,actions:mg?`<button class="btn sm" data-act="editMatch" data-c="${c.id}" data-t="${esc(t.id)}">${ICON.plus} Add match</button>`:'',body:ms.length?(sn=>ms.map(m=>fixtureRow(m,{click:mg,comp:false,cat:false,coaches:isStaffR(S.role)})+fxActs(m,sn)).join(''))(new Set()):`<div class="empty" style="padding:22px"><p>No matches for ${esc(teamLabel(t))} yet.</p></div>`})+
 panel({title:'Details',actions:mg?`<button class="btn sm" data-act="editTeam" data-c="${c.id}" data-t="${esc(t.id)}">${ICON.edit} Edit</button>`:'',tight:false,body:`<div class="kv"><div><span class="k">Age category</span><span class="v">${esc(t.group||'—')}</span></div>${teamAlso(t).length?`<div><span class="k">Also includes</span><span class="v">${esc(teamAlso(t).join(', '))} players</span></div>`:''}${isStaffR(S.role)?`<div><span class="k">Coaches</span><span class="v">${esc((t.coachIds||[]).map(coachName).join(', ')||'—')}</span></div>`:''}${mg?`<div><span class="k">Contribution per player</span><span class="v">${fee?money(fee):'—'}</span></div>`:''}<div><span class="k">Final result</span><span class="v">${esc(t.placement||'—')}</span></div></div>${t.notes?`<p style="margin:12px 0 0;white-space:pre-wrap;color:var(--fg-2)">${esc(t.notes)}</p>`:''}`})};
 }};
 
@@ -2056,7 +2057,7 @@ ${fld('Home or away',radios('homeAway',[['home','Home'],['away','Away']],m.homeA
 ${fld('Status',radios('status',[['scheduled','Scheduled'],['live','Live now'],['ft','Full time'],['postponed','Postponed']],m.status||'scheduled'))}
 <div class="f2">${fld(cfg().short+' goals',inp('ourScore',m.ourScore??'','number','min="0" inputmode="numeric"'))}${fld('Opponent goals',inp('theirScore',m.theirScore??'','number','min="0" inputmode="numeric"'))}</div>
 ${fld('Scorers & notes',`<textarea name="notes" id="f_notes" placeholder="Visible to parents">${esc(m.notes||'')}</textarea>`)}`,
-extra:d.id?`<button type="button" class="btn danger" data-act="delMatch" data-id="${d.id}">Delete</button>${canMatchMsg(m)?`<button type="button" class="btn wa-btn" data-act="matchMsg" data-id="${d.id}">${ICON.wa} WhatsApp message</button>`:''}${ftCanFT(m)?`<button type="button" class="btn" data-act="ftPic" data-id="${d.id}">Full-time graphic</button>`:''}`:'',
+extra:d.id?`<button type="button" class="btn danger" data-act="delMatch" data-id="${d.id}">Delete</button>${canMatchMsg(m)?`<button type="button" class="btn wa-btn" data-act="matchMsg" data-id="${d.id}">${ICON.wa} WhatsApp message</button>`:''}${ftCanFT(m)?`<button type="button" class="btn" data-act="ftPic" data-id="${d.id}">Full-time graphic</button>`:''}${socialBtn(m).replace('btn sm','btn')}`:'',
 onOpen:form=>{const cs=form.querySelector('#f_competitionId'),ts=form.querySelector('#f_teamId');let touched=!!d.id;form.querySelectorAll('.mcoach input').forEach(i=>i.addEventListener('change',()=>{touched=true}));const fillCoaches=()=>{if(touched)return;const t=compTeams(byId(D.competitions,cs.value)).find(x=>x.id===ts.value);const ids=(t&&t.coachIds)||[];form.querySelectorAll('.mcoach input').forEach(i=>{i.checked=ids.includes(i.value)})};ts&&ts.addEventListener('change',fillCoaches);cs&&cs.addEventListener('change',()=>{ts.innerHTML=teamOpts(cs.value).map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');const o=compTeams(byId(D.competitions,cs.value));if(o.length===1)ts.value=o[0].id;fillCoaches()})},
 onSubmit:async f=>{if(!f.opponent)return 'Enter the opponent.';if(!f.competitionId)return 'Choose a competition.';
 const ts=compTeams(byId(D.competitions,f.competitionId));const team=ts.find(t=>t.id===f.teamId)||(ts.length===1?ts[0]:null);if(ts.length>1&&!team)return 'Choose the category this match is for.';
@@ -2109,7 +2110,7 @@ return titleBlock({sec:'Competition · Match centre',title:'Match centre',month:
 ${S.role==='social'?`<p class="muted small" style="margin:0">Tap an upcoming match for its match-day picture, or a result for its full-time graphic.</p>`:isMgmt()?`<p class="muted small" style="margin:0">Tap a match to update it: time, venue, field, coaches or the score.</p>`:''}
 ${hero||`<div class="panel">${empty('No upcoming matches','New fixtures appear here as soon as the academy adds them.')}</div>`}
 <div class="grid g-main"><div class="grid">
-${panel({title:'Upcoming fixtures',count:up.length,body:up.length?(sn=>up.map(m=>fixtureRow(m,{open:true,full:true})+availStrip(m,sn)).join(''))(new Set()):`<div class="empty" style="padding:22px"><p>No fixtures scheduled.</p></div>`})}
+${panel({title:'Upcoming fixtures',count:up.length,body:up.length?(sn=>up.map(m=>fixtureRow(m,{open:true,full:true})+fxActs(m,sn)).join(''))(new Set()):`<div class="empty" style="padding:22px"><p>No fixtures scheduled.</p></div>`})}
 ${panel({title:'Latest results',count:results.length,body:results.length?results.map(m=>fixtureRow(m,{note:true,open:true})).join(''):`<div class="empty" style="padding:22px"><p>No results yet.</p></div>`})}
 </div><div class="grid">
 ${lastWinner?potmWinnerMini(lastWinner):''}
@@ -5755,6 +5756,19 @@ function annNotify(c,o){const roles=c==='staffAnnouncements'?['coach','admin','s
 if(S.mode==='preview')return setTimeout(()=>toast(`Preview only: it would go to ${c==='staffAnnouncements'?'the staff':'everyone'} with notifications on.`),900);
 remindSend({roles,texts:{en:{title:String(o.title||'').slice(0,90),body:String(o.body||'').slice(0,300)}},kind:'announcement',tag:'axi-ann-'+Date.now()}).then(j=>setTimeout(()=>toast(remindResult(j,true)),900)).catch(e=>toast(e.message||'The notification couldn’t be sent.',true))}
 // a confirmed match (saved as scheduled: new, or its date, time, venue or opponent changed) goes to the social media manager
+// a reminder to the social media manager about one match, sent by hand
+function socialBtn(m){return isMgmt()&&pushReady()&&m&&m.status==='scheduled'&&m.date>=today()?`<button type="button" class="btn sm" data-act="notifySocial" data-id="${m.id}">${ICON_BELL}<span>Remind social media</span></button>`:''}
+function fxActs(m,seen){const a=availStrip(m,seen),b=socialBtn(m);return a||b?`<div class="fx-acts">${a}${b}</div>`:''}
+ACT.notifySocial=d=>{const m=byId(D.matches,d.id);if(!m)return;
+const day=matchDayOf(m),comp=byId(D.competitions,m.competitionId),ppl=rolePeople('social');
+const title=`Match reminder · ${matchLabel(m)}`.slice(0,90);
+const body=[`vs ${(day.length?day:[m]).map(x=>x.opponent||'TBC').join(', ')}`,fmtDay(m.date),(day[0]&&day[0].time)||m.time,m.venue,comp&&comp.name].filter(Boolean).join(' · ');
+modal({title:'Remind social media',submit:'Send',
+body:`<p class="muted small" style="margin:0">${ppl.length?`It goes to the social media manager${ppl.length>1?`s (${ppl.length})`:''} as a notification on their phone.`:'Nobody has the Social media role in the app yet. Give someone that role in Settings first.'}</p>${fld('Title',inp('title',title,'text','maxlength="90"'))}${fld('Message',`<textarea name="body" id="f_body" maxlength="300">${esc(body)}</textarea>`)}`,
+onSubmit:async f=>{if(!ppl.length&&S.mode!=='preview')return 'Nobody has the Social media role yet.';const t=String(f.title||'').trim(),b=String(f.body||'').trim();if(!t)return 'Write a title.';
+if(S.mode==='preview'){setTimeout(()=>toast('Preview only: the social media manager would get it.'),30);return}
+try{const j=await remindSend({roles:['social'],texts:{en:{title:t,body:b}},kind:'match',ref:m.id,tag:'axi-match-'+m.id});setTimeout(()=>toast(remindResult(j,true)),30)}catch(e){return e.message||'Couldn’t send. Try again.'}}});
+};
 function matchNotifySocial(o,prev,isNew){
 if(!pushReady()||o.status!=='scheduled')return;
 if(!isNew&&!['date','time','venue','opponent','status','competitionId','teamId'].some(k=>String((prev||{})[k]||'')!==String(o[k]||'')))return;
@@ -7204,7 +7218,7 @@ S.authSeen=1;
 /* new versions: GitHub Pages lets phones keep the old page for up to 10 minutes after an upload.
 The app looks for a newer copy when it opens (and reloads once by itself) and each time it comes
 back on screen (reloads if no window is open, otherwise offers a Refresh button). */
-const BUILD_ID='1796241836';
+const BUILD_ID='1796242340';
 let updBusy=0,updOffered=0;
 async function checkUpdate(opening){
 if(updBusy||updOffered||!/^https?:$/.test(location.protocol)||/__BUILD/.test(BUILD_ID))return;updBusy=1;
