@@ -31,6 +31,7 @@ img{max-width:100%}
 /* parents confirm training */.rsvp-card .panel-b{padding:2px 18px 14px}.rsvp-intro{margin:0 0 2px;color:var(--muted);font-size:13px}.rsvp-list{display:grid}.rsvp-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-2)}.rsvp-row:last-child{border-bottom:0;padding-bottom:2px}.rsvp-when{flex:1;min-width:0;display:grid;gap:3px}.rsvp-when b{font:italic 800 19px/1 var(--f-display);text-transform:uppercase;letter-spacing:.01em}.rsvp-when span{font-size:13px;color:var(--muted)}.rsvp-when em{font-style:normal;font-size:12px;font-weight:600;color:var(--bad)}.rsvp-btns{display:flex;gap:6px;flex:none}.rsvp-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--fg);font:600 13.5px/1 var(--f-body);cursor:pointer}.rsvp-b svg{width:15px;height:15px}.rsvp-b i{font-style:normal;font-size:13px}.rsvp-b.y.on{background:var(--ok);border-color:var(--ok);color:#fff}.rsvp-b.n.on{background:var(--bad);border-color:var(--bad);color:#fff}.rsvp-b:not(.on):hover{border-color:var(--fg)}@media (max-width:560px){.rsvp-row{flex-wrap:wrap;gap:10px}.rsvp-btns{width:100%}.rsvp-b{flex:1}}.rsvp-sum{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;font-weight:600;margin:2px 0}.rsvp-sum span{display:inline-flex;align-items:center;gap:4px}.rsvp-sum svg{width:12px;height:12px}.rsvp-sum .y{color:var(--ok)}.rsvp-sum .n{color:var(--bad)}.rsvp-sum .u{color:var(--muted)}.ci-card .rsvp-sum{margin-top:10px}.ci-card .rsvp-sum span{color:inherit;opacity:.92}.rsvp-tag{display:inline-block;margin-inline-end:6px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;vertical-align:middle;white-space:nowrap}.rsvp-tag.y{background:var(--ok-bg);color:var(--ok)}.rsvp-tag.n{background:var(--bad-bg);color:var(--bad)}.chips-r{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}.chips-r input{position:absolute;opacity:0;pointer-events:none}.chips-r label{padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font-weight:600;font-size:13.5px;cursor:pointer}.chips-r input:checked+label{background:var(--fg);border-color:var(--fg);color:#fff}.chips-r input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
 /* parents confirm matches */.rsvp-comp{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:12px;color:var(--muted)}.rsvp-comp i{font-style:normal;font-weight:600}.rsvp-when span.rsvp-comp{font-size:12px}.fixture:has(+.avail-strip){border-bottom:0}.avail-strip{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;width:100%;padding:0 16px 12px;margin:0;border:0;border-bottom:1px solid var(--line-2);background:none;color:var(--fg);font:600 12px/1.3 var(--f-body);text-align:start;cursor:pointer}.avail-strip span{display:inline-flex;align-items:center;gap:4px}.avail-strip svg{width:12px;height:12px}.avail-strip .y{color:var(--ok)}.avail-strip .n{color:var(--bad)}.avail-strip .u{color:var(--muted)}.avail-strip b{margin-inline-start:auto;font-weight:600;color:var(--fg);white-space:nowrap}.avail-strip b i{font-style:normal}[dir=rtl] .avail-strip b i{display:inline-block;transform:scaleX(-1)}.avail-strip:hover b span{text-decoration:underline}.sess.match .rsvp-sum{margin-top:6px}
 /* phone notifications */.push-card{display:flex;align-items:flex-start;gap:12px;padding:16px 14px 16px 18px;margin-top:16px}.push-ic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--lime);color:#0B1730}.push-ic svg{width:18px;height:18px}.push-card b{display:block;font:800 12.5px/1.2 var(--f-body);letter-spacing:.12em;text-transform:uppercase;margin-top:2px}.push-card p{margin:6px 0 0;font-size:13.5px;color:var(--fg-2)}.push-acts{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}.push-acts .btn svg,.panel-h .btn svg{width:14px;height:14px}.push-x{flex:none;margin:-4px -2px 0 0;color:var(--muted)}.push-steps{margin:0;padding-inline-start:20px;display:grid;gap:10px;font-size:14.5px;line-height:1.4}.remind-bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 16px;border-radius:var(--r);background:var(--paper-2);font-size:13px;font-weight:600}.remind-bar>svg{flex:none;color:var(--hot)}.remind-bar span{flex:1;min-width:150px}
+.push-ask{text-align:center}.push-ask p{margin:0 0 10px}.push-ic.big{width:56px;height:56px;margin:2px auto 14px}.push-ic.big svg{width:26px;height:26px}.push-ask .push-steps{text-align:start;margin-top:6px}
 </style>
 </head>
 <body>
@@ -385,7 +386,7 @@ if(id){const n=document.getElementById(id);if(n){n.focus();try{if(ss!=null)n.set
 const PAGE_RENDER={};
 function doRender(){
 try{actvRoute()}catch(e){}
-renderRail();if(typeof bookGuard==='function')bookGuard();if(typeof guideGuard==='function')guideGuard();
+renderRail();if(typeof bookGuard==='function')bookGuard();if(typeof guideGuard==='function')guideGuard();if(typeof pushAskGuard==='function')pushAskGuard();
 const main=$('#main');
 if(S.mode==='loading'){main.innerHTML=`<div class="loading"><div class="ld-ball">${ART.ball}</div><div class="l">Opening ${esc(cfg().short)}</div></div>`;return}
 if(!allowed(S.route))S.route=homeFor(S.role);
@@ -995,6 +996,11 @@ Object.assign(TR,{
 'Notifications':['Notifications','الإشعارات'],
 'Notifications on iPhone':['Notifications sur iPhone','الإشعارات على الآيفون'],
 'Got it':['Compris','حسنًا'],
+'The academy can remind you before training and matches, and you can tell the coach in one tap if your child can’t come.':['L’académie peut vous rappeler les entraînements et les matchs, et vous pouvez prévenir le coach en un geste si votre enfant ne peut pas venir.','يمكن للأكاديمية تذكيرك قبل التدريبات والمباريات، ويمكنك إبلاغ المدرب بلمسة واحدة إن لم يتمكن طفلك من الحضور.'],
+'Get the academy’s reminders and updates on this phone.':['Recevez les rappels et nouvelles de l’académie sur ce téléphone.','استلم تذكيرات الأكاديمية وأخبارها على هذا الهاتف.'],
+'On iPhone, notifications work once Atelier XI is on your Home Screen:':['Sur iPhone, les notifications fonctionnent une fois Atelier XI ajouté à l’écran d’accueil :','على الآيفون، تعمل الإشعارات بعد إضافة Atelier XI إلى الشاشة الرئيسية:'],
+'You can change this any time in your phone’s settings.':['Vous pouvez changer cela à tout moment dans les réglages du téléphone.','يمكنك تغيير ذلك في أي وقت من إعدادات هاتفك.'],
+'Not now':['Plus tard','ليس الآن'],
 'Open this page in Safari.':['Ouvrez cette page dans Safari.','افتح هذه الصفحة في Safari.'],
 'Tap Share, then Add to Home Screen.':['Touchez Partager, puis Sur l’écran d’accueil.','اضغط مشاركة، ثم إضافة إلى الشاشة الرئيسية.'],
 'Open Atelier XI from your Home Screen and sign in.':['Ouvrez Atelier XI depuis l’écran d’accueil et connectez-vous.','افتح Atelier XI من الشاشة الرئيسية وسجّل الدخول.'],
@@ -5650,6 +5656,27 @@ function pushCard(){if(!pushReady())return '';const st=pushState();if(st==='on'|
 const txt=st==='ios'?'On iPhone, reminders work once Atelier XI is on your Home Screen.':st==='blocked'?'Notifications are blocked for this app. Allow them in your phone’s settings to get reminders.':'Get a reminder on this phone before training and matches.';
 const btn=st==='ios'?`<button class="btn sm primary" data-act="pushOn">Show me how</button>`:st==='blocked'?'':`<button class="btn sm primary" data-act="pushOn">${ICON_BELL}<span>Turn on notifications</span></button>`;
 return `<section class="panel push-card"><span class="push-ic" aria-hidden="true">${ICON_BELL}</span><div class="grow"><b>Reminders on your phone</b><p>${txt}</p>${btn?`<div class="push-acts">${btn}</div>`:''}</div><button type="button" class="ib push-x" data-act="pushHide" aria-label="Hide">✕</button></section>`}
+// on opening the app: ask once to turn notifications on (again after 3 days if "Not now")
+let PUSH_ASKED=false;
+function pushAskGuard(){
+if(PUSH_ASKED||S.mode==='loading'||!pushReady()||!(S.me&&S.me.id))return;
+if(S.mode==='preview'?S.role!=='parent':(!S.realRole||S.realRole==='guest'))return;
+const st=pushState();if(st!=='off'&&st!=='ios')return;
+if(Date.now()-Number(lsG('axi-push-ask')||0)<3*864e5)return;
+PUSH_ASKED=true;setTimeout(pushAsk,1500);
+}
+function pushAsk(){
+if(document.querySelector('.scrim')||S.mode==='loading'){PUSH_ASKED=false;return}
+const st=pushState();if(st!=='off'&&st!=='ios')return;
+lsS('axi-push-ask',String(Date.now()));
+const parent=(S.mode==='preview'?S.role:S.realRole)==='parent';
+const why=parent?'The academy can remind you before training and matches, and you can tell the coach in one tap if your child can’t come.':'Get the academy’s reminders and updates on this phone.';
+const head=`<span class="push-ic big" aria-hidden="true">${ICON_BELL}</span><p>${why}</p>`;
+const m=st==='ios'
+?modal({title:'Turn on notifications',submit:'Got it',onSubmit:()=>{},body:`<div class="push-ask">${head}<p class="muted small">On iPhone, notifications work once Atelier XI is on your Home Screen:</p><ol class="push-steps"><li>Open this page in Safari.</li><li>Tap Share, then Add to Home Screen.</li><li>Open Atelier XI from your Home Screen and sign in.</li><li>Tap Turn on notifications on your home page.</li></ol></div>`})
+:modal({title:'Turn on notifications',submit:'Turn on notifications',onSubmit:()=>{ACT.pushOn()},body:`<div class="push-ask">${head}<p class="muted small">You can change this any time in your phone’s settings.</p></div>`});
+const c=m.form.querySelector('.modal-f [data-close]');if(c)c.textContent=st==='ios'?'Close':'Not now';
+}
 function pushLink(){if(!pushReady())return '';const st=pushState();return st!=='on'&&st!=='none'&&lsG('axi-push-hide')?`<button class="btn" data-act="pushShow">${ICON_BELL}<span>Notifications</span></button>`:''}
 
 /* the owner and administration remind parents of a training session or a match */
@@ -7142,7 +7169,7 @@ S.authSeen=1;
 /* new versions: GitHub Pages lets phones keep the old page for up to 10 minutes after an upload.
 The app looks for a newer copy when it opens (and reloads once by itself) and each time it comes
 back on screen (reloads if no window is open, otherwise offers a Refresh button). */
-const BUILD_ID='1796233618';
+const BUILD_ID='1796240894';
 let updBusy=0,updOffered=0;
 async function checkUpdate(opening){
 if(updBusy||updOffered||!/^https?:$/.test(location.protocol)||/__BUILD/.test(BUILD_ID))return;updBusy=1;
