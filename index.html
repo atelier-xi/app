@@ -316,7 +316,7 @@ const PAGES=[
 {id:'access',label:'Team & settings',sec:'Academy',roles:['owner']},
 {id:'me',label:'My profile',sec:'',roles:['owner','admin','coach','parent','social','guest'],menu:[]},
 ];
-const pagesFor=r=>PAGES.filter(p=>p.roles.includes(r)&&!(r==='parent'&&typeof miniOnlyParent==='function'&&miniOnlyParent()&&!MINI_ONLY_PAGES.includes(p.id)));
+const pagesFor=r=>PAGES.filter(p=>p.roles.includes(r)&&!(r==='parent'&&typeof miniOnlyParent==='function'&&miniOnlyParent()&&MINI_ONLY_HIDE.includes(p.id)));
 function allowed(route){return pagesFor(S.role).some(p=>p.id===route)}
 function homeFor(r){return {owner:'overview',admin:'overview',coach:'checkin',parent:'family',social:'matches'}[r]||'matches'}
 
@@ -516,7 +516,7 @@ function renderTabbar(badges){
 let bar=document.getElementById('tabbar');
 if(!bar){bar=document.createElement('nav');bar.id='tabbar';bar.className='tabbar';bar.setAttribute('aria-label','Main');const app=document.querySelector('.app');if(!app)return;app.appendChild(bar)}
 if(S.mode==='loading'){bar.innerHTML='';return}
-const items=((curSpace()==='fin'&&TABS[S.role+'_fin'])||(S.role==='parent'&&miniOnlyParent()?['family','announcements','ask']:null)||TABS[S.role]||TABS.guest).map(tabItem).filter(Boolean).slice(0,4);
+const items=((curSpace()==='fin'&&TABS[S.role+'_fin'])||TABS[S.role]||TABS.guest).map(tabItem).filter(Boolean).slice(0,4);
 const covered=items.some(t=>t.pages.includes(S.route));const open=document.querySelector('.app.nav-open');
 bar.innerHTML=items.map(t=>{const on=t.pages.includes(S.route)&&!open;const b=t.pages.map(x=>badges[x]).filter(Boolean)[0];
 return `<a href="#${t.to}" class="${on?'on':''}" data-act="go" data-r="${t.to}" ${on?'aria-current="page"':''}><span class="ti">${navIcon(t.icon)}${b?`<i class="tb-dot" aria-label="${esc(String(b))}"></i>`:''}</span><span class="tl">${esc(t.label)}</span></a>`}).join('')+
@@ -7403,7 +7403,7 @@ ${recs?`<div class="mini-pf-sec"><h4>Timed drills and records</h4>${recs}</div>`
 function miniParentHtml(){
 if(S.role!=='parent')return '';
 if(S.viewAs==='parent'&&S.viewMiniKid){const k=miniKidByAny(S.viewMiniKid);if(!k)return '';
-return `<div class="callout mini-viewbar"><div><h4>This is what ${esc(k.name||'his')}’s parent sees</h4><p>His home page: the Mini Atelier progress first, then the Christmas camp. His menu has only Home, Announcements, Ask and his profile.</p></div><button class="btn sm primary" data-act="miniViewBack" data-id="${esc(k.id)}">Back to Mini Atelier</button></div>`+miniParentBlock(miniSummary(k),k.id)}
+return `<div class="callout mini-viewbar"><div><h4>This is what ${esc(k.name||'his')}’s parent sees</h4><p>His home page: the Mini Atelier progress first, then the Christmas camp. Like a visitor, he also sees the training schedule, field map, matches and kits, plus the Parent Guide and announcements.</p></div><button class="btn sm primary" data-act="miniViewBack" data-id="${esc(k.id)}">Back to Mini Atelier</button></div>`+miniParentBlock(miniSummary(k),k.id)}
 if(S.mode==='live'&&S.realRole==='parent')return (D.miniShare||[]).map(sm=>miniParentBlock(sm,sm.id)).join('');
 // staff previewing the parent view: build it from the coach data for the previewed child
 const kid=myKidIds()[0];if(!kid)return '';const pu=parentsOf(kid).map(([id])=>id);const ks=miniKids().filter(k=>k.playerId===kid||(k.parentUids||[]).some(p=>pu.includes(p)));
@@ -7590,7 +7590,7 @@ return famBase();
 }}
 // a parent whose child trains only privately: no academy child linked, only Mini Atelier
 function miniOnlyParent(){if(S.role==='parent'&&S.viewAs==='parent'&&S.viewMiniKid)return true;return S.role==='parent'&&S.realRole==='parent'&&S.mode==='live'&&!myKidIds().length&&(D.miniShare||[]).length>0}
-const MINI_ONLY_PAGES=['family','ask','announcements','me'];
+const MINI_ONLY_HIDE=['potm'];
 
 /* ============================================================
 ATELIER XI — standalone platform: Firebase Auth + Firestore
@@ -7728,7 +7728,7 @@ S.authSeen=1;
 /* new versions: GitHub Pages lets phones keep the old page for up to 10 minutes after an upload.
 The app looks for a newer copy when it opens (and reloads once by itself) and each time it comes
 back on screen (reloads if no window is open, otherwise offers a Refresh button). */
-const BUILD_ID='1797242603';
+const BUILD_ID='1797242958';
 let updBusy=0,updOffered=0;
 async function checkUpdate(opening){
 if(updBusy||updOffered||!/^https?:$/.test(location.protocol)||/__BUILD/.test(BUILD_ID))return;updBusy=1;
