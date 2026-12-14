@@ -41,6 +41,7 @@ img{max-width:100%}
 .mini-ins b{font-size:22px;overflow-wrap:anywhere}.mini-pf .mini-recs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.mini-pf .mini-rec-v>b{font-size:32px}.mini-pf .mini-spark{height:46px}
 .mini-insights{grid-template-columns:repeat(3,minmax(0,1fr))}@media (max-width:560px){.mini-insights{gap:8px}.mini-ins{padding:10px 10px 12px;border-radius:14px}.mini-ins b{font-size:18px}.mini-ins em{font-size:11.5px}}
 .mini-pd2{background:var(--paper);border-radius:14px;padding:11px 13px;display:flex;flex-direction:column;gap:3px;min-width:0}.mini-pd2 b{font:600 14px/1.25 var(--f-body)}.mini-pf .mini-pds{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}@media (max-width:560px){.mini-pf .mini-pds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mini-viewbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.mini-viewbar h4{margin:0 0 4px}.mini-viewbar p{margin:0}
 </style>
 </head>
 <body>
@@ -339,7 +340,8 @@ if(!(S.roles||[]).includes(r))return;S.actAs=r;try{localStorage.setItem('axi-act
 if(!S.viewAs){S.role=r;go(homeFor(r),true)}render();
 }
 const actAsSelect=()=>(S.roles||[]).length>1&&!S.viewAs&&S.mode!=='preview'?`<label class="rail-sel">Use the app as<select data-change="actAs" aria-label="Use the app as">${S.roles.map(r=>`<option value="${r}" ${S.role===r?'selected':''}>${esc(ROLE_LABEL[r])}</option>`).join('')}</select></label>`:'';
-function setViewAs(r){
+function setViewAs(r,miniKid){
+S.viewMiniKid=r==='parent'&&miniKid?miniKid:null;
 S.viewAs=r&&r!==S.realRole?r:null;S.role=S.viewAs||S.realRole;
 if(S.role==='coach'&&!S.viewCoachId)S.viewCoachId=D.coaches[0]?.id||null;
 if(!allowed(S.route)||S.role==='parent')go(homeFor(S.role),true);
@@ -706,7 +708,7 @@ setPreviewRole('owner');
 function viewAsSelect(){return `<label class="rail-sel">View as<select id="viewAsSel" data-change="viewAs">${['owner','admin','coach','parent','social','guest'].map(r=>`<option value="${r==='owner'?'':r}" ${(S.viewAs||'')===(r==='owner'?'':r)?'selected':''}>${r==='guest'?'Guest (not signed in)':ROLE_LABEL[r]}</option>`).join('')}</select></label>`}
 function requestModal(extra){
 extra=extra||{};const nm=extra.name||'';delete extra.name;
-modal({title:'Ask for access',body:`<p class="muted small" style="margin:0">The academy approves your request and sets your role.</p>${fld('Your name',inp('name',nm,'text','required'))}${fld('I am',radios('role',[['parent','Parent'],['coach','Coach'],['admin','Administration'],['social','Social media']],'parent'))}<div id="poRow">${fld('Parent of',inp('parentOf','','text','autocapitalize="words" placeholder="Your child’s full name"'),'Write your child’s exact full name.')}</div>${fld('Phone (optional)',inp('phone','','tel'))}`,
+modal({title:'Ask for access',body:`<p class="muted small" style="margin:0">The academy approves your request and sets your role.</p>${fld('Your name',inp('name',nm,'text','required'))}${fld('I am',radios('role',[['parent','Parent'],['coach','Coach'],['admin','Administration'],['social','Social media']],'parent'))}<div id="poRow">${fld('Parent of',inp('parentOf',(typeof JOIN_PRE!=='undefined'&&JOIN_PRE&&JOIN_PRE.child)||'','text','autocapitalize="words" placeholder="Your child’s full name"'),'Write your child’s exact full name.')}</div>${fld('Phone (optional)',inp('phone','','tel'))}`,
 onOpen:form=>{const po=form.querySelector('#poRow');const sync=()=>{po.hidden=(form.querySelector('input[name=role]:checked')||{}).value!=='parent'};form.addEventListener('change',sync);sync()},
 submit:'Send request',onSubmit:async f=>{if(!f.name)return 'Enter your name.';const role=f.role||'parent';if(role==='parent'&&!f.parentOf)return 'Write your child’s full name.';try{await Store.set('requests/'+S.me.id,{name:f.name,role,parentOf:role==='parent'?f.parentOf:'',phone:f.phone,...extra,at:Date.now()});S.requested=true;toast('Request sent');render()}catch(e){if(e&&e.code==='invalid_argument')return PLATFORM.denyMsg;throw e}}});
 }
@@ -7322,6 +7324,7 @@ ${s.note?`<div class="mini-ps-note"><span class="pf-code">COACH</span><p>${esc(s
 ${(s.drills||[]).length?`<h5 class="mini-ps-h">What he did</h5><div class="mini-pds">${s.drills.map(drill).join('')}</div>`:''}</div></details>`;
 }
 const MINI_PV={};
+const miniInviteLink=k=>`${paLink()}?join=parent&child=${encodeURIComponent(String(k.name||'').trim())}`;
 // what a result measures, without the coach's own instructions in brackets
 const miniHow=t=>String(t||'').replace(/\s*\([^)]*\b(note|notes|write|record)\b[^)]*\)/gi,'').trim();
 // approving a parent: link his child's Mini Atelier profile right there (a child who only trains privately needs nothing else)
@@ -7399,6 +7402,8 @@ ${recs?`<div class="mini-pf-sec"><h4>Timed drills and records</h4>${recs}</div>`
 }
 function miniParentHtml(){
 if(S.role!=='parent')return '';
+if(S.viewAs==='parent'&&S.viewMiniKid){const k=miniKidByAny(S.viewMiniKid);if(!k)return '';
+return `<div class="callout mini-viewbar"><div><h4>This is what ${esc(k.name||'his')}’s parent sees</h4><p>His home page: the Mini Atelier progress first, then the Christmas camp. His menu has only Home, Announcements, Ask and his profile.</p></div><button class="btn sm primary" data-act="miniViewBack" data-id="${esc(k.id)}">Back to Mini Atelier</button></div>`+miniParentBlock(miniSummary(k),k.id)}
 if(S.mode==='live'&&S.realRole==='parent')return (D.miniShare||[]).map(sm=>miniParentBlock(sm,sm.id)).join('');
 // staff previewing the parent view: build it from the coach data for the previewed child
 const kid=myKidIds()[0];if(!kid)return '';const pu=parentsOf(kid).map(([id])=>id);const ks=miniKids().filter(k=>k.playerId===kid||(k.parentUids||[]).some(p=>pu.includes(p)));
@@ -7432,14 +7437,14 @@ const head=`<div class="mini-back"><button class="btn sm" data-act="miniBack">�
 <section class="panel mini-head"><div class="mini-head-in">${miniCanPhoto()?`<button type="button" class="mini-phbtn" data-act="miniPhoto" data-id="${esc(k.id)}" aria-label="${photoUrl(k)?'Change photo':'Add photo'}" title="${photoUrl(k)?'Change photo':'Add photo'}">${miniAv(k,'lg')}<span class="mini-phcam" aria-hidden="true">${ICON.edit}</span></button>`:miniAv(k,'lg')}<div class="grow"><div class="eyebrow">Mini Atelier${mg?' · '+esc(miniCoachName(k._u)):''}</div><h1 class="mini-name">${esc(k.name||'Player')}</h1>
 <div class="muted small">${esc([k.group,k.born?'Born '+k.born:'',k.playerId&&byId(D.players,k.playerId)?'Academy player':''].filter(Boolean).join(' · '))}</div>
 <div class="small" style="margin-top:6px">${parents.length?`Parent view: <b>${esc(parents.join(', '))}</b>`:'<span class="warn-t">No parent account linked yet, so no parent sees anything.</span>'}</div></div>
-<div class="row"><button class="btn" data-act="miniKidEdit" data-id="${esc(k.id)}">${ICON.edit} Profile</button>${miniCanPhoto()?`<button class="btn" data-act="miniPhoto" data-id="${esc(k.id)}">${photoUrl(k)?'Change photo':'Add photo'}</button>`:''}<button class="btn primary" data-act="miniNew" data-id="${esc(k.id)}">${ICON.plus} New session</button></div></div>${k.notes?`<p class="mini-notes">${esc(k.notes)}</p>`:''}</section>`;
+<div class="row"><button class="btn" data-act="miniInvite" data-id="${esc(k.id)}">${ICON.wa} Invite his parent</button><button class="btn" data-act="miniViewParent" data-id="${esc(k.id)}">See it as his parent</button><button class="btn" data-act="miniKidEdit" data-id="${esc(k.id)}">${ICON.edit} Profile</button>${miniCanPhoto()?`<button class="btn" data-act="miniPhoto" data-id="${esc(k.id)}">${photoUrl(k)?'Change photo':'Add photo'}</button>`:''}<button class="btn primary" data-act="miniNew" data-id="${esc(k.id)}">${ICON.plus} New session</button></div></div>${k.notes?`<p class="mini-notes">${esc(k.notes)}</p>`:''}</section>`;
 const prog=panel({title:'Progress',tight:false,count:dn.length?dn.length+' rated':null,body:dn.length?`<div class="mini-two"><div><h4 class="mini-h">Latest${last.date?' · '+esc(fmtDateY(last.date)):''}</h4>${miniBars(miniCatsOf(last),true)}</div><div>${miniChart(pts)}</div></div>`:'<p class="muted small" style="margin:0">Rate a session to start the progress profile.</p>'});
 const timed=panel({title:'Timed drills and records',tight:false,body:miniTimedTable(dn.map(s=>({label:s.n?'S'+s.n:fmtDate(s.date),timed:(s.drills||[]).filter(d=>num(d.secs)>0||num(d.score)>0).map(d=>({k:d.k||miniKey(d.name),name:d.name||'',secs:num(d.secs)||null,score:num(d.score)||null}))})))});
 const rows=ss.map(s=>{const c=miniCatsOf(s),ov=miniOverall(c);
 return `<button class="mini-srow" data-act="miniSess" data-id="${esc(s.id)}"><span class="mini-sn">${s.n?esc(String(s.n)):'·'}</span><span class="grow"><b>${esc(s.title||'Session')}</b><span class="muted small">${esc([s.level,s.date?fmtDay(s.date):'No date',(s.drills||[]).length+' drills'].filter(Boolean).join(' · '))}</span></span>
 ${s.done?`<span class="pill ok">Done</span>`:`<span class="pill plain">Planned</span>`}${s.done&&s.share===false?'<span class="pill">Not shared</span>':''}${ov!=null?`<span class="mini-ov sm">${ov}</span>`:''}</button>`}).join('');
 const sess=panel({title:'Sessions',count:ss.length||null,actions:`<button class="btn sm" data-act="miniNew" data-id="${esc(k.id)}">${ICON.plus} New session</button>`,body:ss.length?`<div class="mini-slist">${rows}</div>`:empty('No sessions yet','Start with Session 1 of the library, or build a blank session and draw your own drills.',`<button class="btn primary" data-act="miniNew" data-id="${esc(k.id)}">${ICON.plus} Plan Session 1</button>`)});
-const pv=k.parentUids&&k.parentUids.length?panel({title:'What the parent sees',tight:false,body:`<p class="muted small" style="margin:0 0 10px">From sessions marked Done and shared: the ratings, the name of each drill and what it works on, the times and counts, and your comment. Never the drawings, how the drills run, your drill-by-drill ratings or private notes.</p><div class="mini-pv">${miniParentBlock(miniSummary(k),k.id)}</div>`}):'';
+const pv=panel({title:'What the parent sees',tight:false,actions:`<button class="btn sm" data-act="miniViewParent" data-id="${esc(k.id)}">See it as his parent</button>`,body:`<p class="muted small" style="margin:0 0 10px">${k.parentUids&&k.parentUids.length?'':'<b>No parent linked yet.</b> Send the parent the invite link, then approve him. '}From sessions marked Done and shared: the ratings, the name of each drill and what it works on, the times and counts, and your comment. Never the drawings, how the drills run, your drill-by-drill ratings or private notes.</p><div class="mini-pv">${miniParentBlock(miniSummary(k),k.id)}</div>`});
 return head+prog+sess+timed+pv;
 }
 
@@ -7482,6 +7487,19 @@ const t=MINI_LIB.find(x=>x.n===num(MS.d.n));if(t)MS.d.drills.forEach(d=>{if(d.dr
 function miniSaveBtns(){const dirty=JSON.stringify(MS.d)!==MS.orig;$$('[data-act="miniSessSave"]').forEach(b=>{b.disabled=!dirty;b.textContent=dirty?'Save session':'Saved'})}
 function miniNewDrill(t){return {drillId:t&&t.drillId||'',k:t?t.k:'',block:t?t.block:'',time:t?t.time:'',name:t?t.name:'',setup:t?t.setup:'',flow:t?(t.flow||[]).slice():[],mastery:t?t.mastery:'',scan:t?t.scan:'',game:t?t.game:'',test:t?t.test:'',r:{},secs:null,score:null,note:''}}
 Object.assign(ACT,{
+miniViewParent:d=>{const k=miniKidByAny(d.id);if(!k)return;$$('.scrim').forEach(x=>x.remove());setViewAs('parent',k.id);go('family');window.scrollTo(0,0)},
+miniViewBack:d=>{setViewAs('');S.ui.miniKid=d.id;MS.open=false;S.ui.miniSess=null;go('mini');window.scrollTo(0,0)},
+miniInvite:d=>{const k=miniKidByAny(d.id);if(!k)return;$$('.scrim').forEach(x=>x.remove());
+const link=miniInviteLink(k),fn=String(k.name||'').split(' ')[0]||'your child',c=cfg().short||'Atelier XI';
+const msg=`Hello, this is ${c}. You can now follow ${fn}’s Mini Atelier private sessions in our app: his ratings, his progress and his records after every session.\n\n1. Open this link: ${link}\n2. Create your account (it’s already set as parent of ${k.name||fn}).\n3. We approve it, and you’ll see ${fn}’s progress on the app’s home page.`;
+modal({title:`Invite ${fn}’s parent`,wide:true,body:`<p class="muted small" style="margin:0">The link opens “Create an account” in the app, already set as <b>Parent of ${esc(k.name||'')}</b>. When the request comes in, approve it in Team &amp; settings: ${esc(fn)} is ticked for you in “Their child in Mini Atelier”.</p>
+${fld('Link',`<input id="f_milink" readonly value="${esc(link)}">`)}
+${fld('Message',`<textarea id="f_mimsg" rows="7">${esc(msg)}</textarea>`)}
+<div class="row" style="flex-wrap:wrap;gap:8px"><button type="button" class="btn primary" id="miWa">${ICON.wa} Send on WhatsApp</button><button type="button" class="btn" id="miCopy">Copy message</button><button type="button" class="btn" id="miCopyL">Copy link</button></div>`,
+onOpen:f=>{const cp=async(v,ok)=>{try{await navigator.clipboard.writeText(v);toast(ok)}catch(e){toast('Select the text and copy it.',true)}};
+f.querySelector('#miWa').addEventListener('click',()=>waOpen(waChatUrl('',f.querySelector('#f_mimsg').value)));
+f.querySelector('#miCopy').addEventListener('click',()=>cp(f.querySelector('#f_mimsg').value,'Message copied'));
+f.querySelector('#miCopyL').addEventListener('click',()=>cp(link,'Link copied'))}})},
 miniPhoto:d=>{const k=miniKidByAny(d.id);if(!k)return;$$('.scrim').forEach(x=>x.remove());
 pickPhoto(null,async ph=>{await W(()=>Store.update('mini/'+k._u+'/kids/'+k.id,ph),'Photo saved');await miniPush({...k,...ph},null,k.parentUids||[])})},
 miniPhotoDel:d=>{const k=miniKidByAny(d.id);if(!k)return;$$('.scrim').forEach(x=>x.remove());
@@ -7571,7 +7589,7 @@ if(miniOnlyParent())return `<div class="fam-links">${famLinks()}</div>`;
 return famBase();
 }}
 // a parent whose child trains only privately: no academy child linked, only Mini Atelier
-function miniOnlyParent(){return S.role==='parent'&&S.realRole==='parent'&&S.mode==='live'&&!myKidIds().length&&(D.miniShare||[]).length>0}
+function miniOnlyParent(){if(S.role==='parent'&&S.viewAs==='parent'&&S.viewMiniKid)return true;return S.role==='parent'&&S.realRole==='parent'&&S.mode==='live'&&!myKidIds().length&&(D.miniShare||[]).length>0}
 const MINI_ONLY_PAGES=['family','ask','announcements','me'];
 
 /* ============================================================
@@ -7639,6 +7657,7 @@ if(c.includes('operation-not-allowed'))return 'Sign-in isn’t turned on in Fire
 return (e&&e.message)||'Something went wrong. Try again.';
 }
 const JOIN_ROLES=[['parent','Parent'],['coach','Coach'],['admin','Administration'],['social','Social media']];
+const JOIN_PRE=(()=>{try{const q=new URLSearchParams(location.search);if(q.get('join')!=='parent')return null;const child=String(q.get('child')||'').replace(/\s+/g,' ').trim().slice(0,80);history.replaceState(null,'',location.pathname+location.hash);return {child,shown:false}}catch(e){return null}})();
 function signInModal(mode){
 mode=mode||'in';
 const title={in:'Sign in',up:'Create an account',reset:'Choose a new password'}[mode];
@@ -7657,7 +7676,7 @@ ${fld('New password again',`<input type="password" name="password2" id="f_passwo
 ${fld('Your name',inp('name','','text','autocomplete="username" autocapitalize="words" required placeholder="e.g. Imad Feghali"'),'You’ll sign in with this name.')}
 ${fld('Password',`<input type="password" name="password" id="f_password" autocomplete="new-password" required>`,'At least 6 characters.')}
 ${fld('I am',radios('role',JOIN_ROLES,'parent'))}
-<div id="poRow">${fld('Parent of',inp('parentOf','','text','autocapitalize="words" placeholder="Your child’s full name, e.g. Ghadi Feghali"'),'Write your child’s exact full name so the academy knows whose parent you are. For two children, separate the names with a comma.')}</div>
+<div id="poRow">${fld('Parent of',inp('parentOf',(typeof JOIN_PRE!=='undefined'&&JOIN_PRE&&JOIN_PRE.child)||'','text','autocapitalize="words" placeholder="Your child’s full name, e.g. Ghadi Feghali"'),'Write your child’s exact full name so the academy knows whose parent you are. For two children, separate the names with a comma.')}</div>
 ${fld('Phone (optional)',inp('phone','','tel'))}`
 :`${fld('Your name',inp('name','','text','autocomplete="username" autocapitalize="words" required'))}
 ${fld('Password',`<input type="password" name="password" id="f_password" autocomplete="current-password" required>`)}`;
@@ -7696,6 +7715,7 @@ Subs.offAll();resetData();S.viewAs=null;S.requested=false;S.coachId=null;
 S.me.id=u?u.uid:null;S.email=u?u.email:null;S.verified=!!(u&&(u.emailVerified||isNameLogin(u.email)));S.displayName=u?(u.displayName||(isNameLogin(u.email)?'':u.email)):null;
 S.isOwner=u?await ownerCheck(u):false;
 S.realRole=S.isOwner?'owner':'guest';S.role=S.realRole;
+if(!u&&JOIN_PRE&&!JOIN_PRE.shown){JOIN_PRE.shown=true;setTimeout(()=>{if(!S.me.id)signInModal('up')},900)}
 if(u&&!S.isOwner){
 Subs.on('meMember',()=>Store.subDoc('members/'+u.uid,d=>{const m={...D.members};if(d)m[u.uid]=d;else delete m[u.uid];D.members=m;resolveRole()},e=>dbErr('meMember',e)));
 Subs.on('meReq',()=>Store.subDoc('requests/'+u.uid,d=>{S.requested=!!d;if(d&&d.name)S.reqName=d.name;render()},()=>{}));
@@ -7708,7 +7728,7 @@ S.authSeen=1;
 /* new versions: GitHub Pages lets phones keep the old page for up to 10 minutes after an upload.
 The app looks for a newer copy when it opens (and reloads once by itself) and each time it comes
 back on screen (reloads if no window is open, otherwise offers a Refresh button). */
-const BUILD_ID='1797242222';
+const BUILD_ID='1797242603';
 let updBusy=0,updOffered=0;
 async function checkUpdate(opening){
 if(updBusy||updOffered||!/^https?:$/.test(location.protocol)||/__BUILD/.test(BUILD_ID))return;updBusy=1;
