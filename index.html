@@ -42,6 +42,7 @@ img{max-width:100%}
 .mini-insights{grid-template-columns:repeat(3,minmax(0,1fr))}@media (max-width:560px){.mini-insights{gap:8px}.mini-ins{padding:10px 10px 12px;border-radius:14px}.mini-ins b{font-size:18px}.mini-ins em{font-size:11.5px}}
 .mini-pd2{background:var(--paper);border-radius:14px;padding:11px 13px;display:flex;flex-direction:column;gap:3px;min-width:0}.mini-pd2 b{font:600 14px/1.25 var(--f-body)}.mini-pf .mini-pds{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}@media (max-width:560px){.mini-pf .mini-pds{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mini-viewbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.mini-viewbar h4{margin:0 0 4px}.mini-viewbar p{margin:0}
+/* Mini Atelier: the next planned session, for the parent */.mini-next{margin-top:16px;border-radius:20px;padding:16px 18px;background:#0B1730;color:#EEF2F9;display:grid;gap:10px;position:relative;overflow:hidden}.mini-next::after{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:140px;height:140px;border-radius:50%;border:2px solid rgba(110,155,244,.25)}.mini-next-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.mini-next-ey{font:800 10.5px/1.2 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:#6E9BF4}.mini-next-in{font:700 12px/1 var(--f-body);padding:6px 10px;border-radius:999px;background:#6E9BF4;color:#0B1730;white-space:nowrap}.mini-next-when b{display:block;font:italic 800 30px/1 var(--f-display);text-transform:uppercase;color:#fff}.mini-next-when em{display:block;font-style:normal;font-size:14px;margin-top:5px;color:rgba(238,242,249,.8)}.mini-next-what{display:flex;align-items:center;gap:12px;padding-top:10px;border-top:1px solid rgba(238,242,249,.14)}.mini-next-n{flex:none;width:36px;height:36px;border-radius:12px;background:#2F6BE0;color:#fff;display:grid;place-items:center;font:700 15px var(--f-display)}.mini-next-what b{display:block;font:600 15px/1.25 var(--f-body)}.mini-next-what em{display:block;font-style:normal;font-size:12.5px;color:rgba(238,242,249,.7);margin-top:2px}.mini-jr-s.next b{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -7248,12 +7249,14 @@ function miniDrawing(id){const x=miniLibDr(id);if(!x)return null;
 return JSON.parse(JSON.stringify({title:x.title||'',pitch:x.pitch||'full',grass:x.grass||null,items:x.items||[],lines:x.lines||[],...(x.kind==='photo'?{kind:'photo',thumb:x.thumb||null}:{})}))}
 function miniSummary(k,override){
 const ss=miniSessOf(k,override).filter(s=>s.done&&s.share!==false);
+const upcoming=miniSessOf(k,override).filter(s=>!s.done&&s.date&&s.date>=today()).sort(by(s=>s.date+(s.time||''))).slice(0,4)
+.map(s=>({n:num(s.n)||null,date:s.date,time:String(s.time||''),place:String(s.place||''),title:String(s.title||''),level:String(s.level||''),focus:miniFocus(s)}));
 const sessions=ss.map(s=>({n:num(s.n)||null,date:s.date||'',title:String(s.title||''),level:s.level||'',cats:miniCatsOf(s),note:String(s.pnote||''),
 drills:(s.drills||[]).filter(d=>String(d.name||'').trim()).map(d=>{const secs=num(d.secs)>0?num(d.secs):null,score=num(d.score)>0?num(d.score):null;
 return {k:d.k||miniKey(d.name),name:String(d.name||'').replace(/:.*$/,''),block:String(d.block||''),how:secs||score?miniHow(d.test):'',secs,score}}),
 timed:(s.drills||[]).filter(d=>num(d.secs)>0||num(d.score)>0).map(d=>({k:d.k||miniKey(d.name),name:String(d.name||''),secs:num(d.secs)||null,score:num(d.score)||null}))}));
 const ph=photoUrl(miniPhotoOf(k));
-return {name:k.name||'',group:k.group||'',coach:miniCoachName(k._u),photo:ph&&/^(data:image\/|https:)/.test(ph)?ph:null,updatedAt:Date.now(),sessions,drawings:{}};
+return {name:k.name||'',group:k.group||'',coach:miniCoachName(k._u),photo:ph&&/^(data:image\/|https:)/.test(ph)?ph:null,updatedAt:Date.now(),sessions,upcoming,drawings:{}};
 }
 async function miniPush(k,override,oldParents){
 const ps=(k.parentUids||[]).filter(Boolean),sumy=miniSummary(k,override);
@@ -7324,6 +7327,16 @@ ${s.note?`<div class="mini-ps-note"><span class="pf-code">COACH</span><p>${esc(s
 ${(s.drills||[]).length?`<h5 class="mini-ps-h">What he did</h5><div class="mini-pds">${s.drills.map(drill).join('')}</div>`:''}</div></details>`;
 }
 const MINI_PV={};
+// what a planned session works on, from its drills' blocks
+function miniFocus(s){const o=[];(s.drills||[]).forEach(d=>(MINI_BLOCK_CATS[d.block]||[]).forEach(c=>{if(!o.includes(c))o.push(c)}));return MINI_CATS.filter(([k])=>o.includes(k)).map(([,l])=>l)}
+const miniShortDay=ds=>{const d=parseD(ds);return `${DAY_SHORT[d.getDay()]} ${d.getDate()}`};
+function miniNextOf(sm){const T=today();return (sm.upcoming||[]).find(s=>s.date>=T)||null}
+function miniNextCard(sm){const nx=miniNextOf(sm);if(!nx)return '';
+const days=Math.round((parseD(nx.date)-parseD(today()))/864e5);
+return `<div class="mini-next"><div class="mini-next-top"><span class="mini-next-ey">Next session</span><span class="mini-next-in">${esc(inDays(days))}</span></div>
+<div class="mini-next-when"><b>${esc(fmtDayLong(nx.date))}</b>${nx.time||nx.place?`<em>${esc([nx.time,nx.place].filter(Boolean).join(' · '))}</em>`:''}</div>
+<div class="mini-next-what"><span class="mini-next-n">${nx.n?esc(String(nx.n)):'·'}</span><div><b>${esc(nx.title||'Private session')}</b>${nx.focus&&nx.focus.length?`<em>Works on ${esc(nx.focus.join(' · '))}</em>`:nx.level?`<em>${esc(nx.level)}</em>`:''}</div></div></div>`;
+}
 const miniInviteLink=k=>`${paLink()}?join=parent&child=${encodeURIComponent(String(k.name||'').trim())}`;
 // what a result measures, without the coach's own instructions in brackets
 const miniHow=t=>String(t||'').replace(/\s*\([^)]*\b(note|notes|write|record)\b[^)]*\)/gi,'').trim();
@@ -7357,12 +7370,12 @@ return {skills,prev:!!first,n:1,areaDefs:MINI_AREAS};
 function miniAreaScores(c){return MINI_AREAS.map(a=>{const v=a.skills.map(k=>num((c||{})[k])).filter(x=>x>0);return {...a,score:v.length?Math.round(sum(v)/v.length*10)/10:null}})}
 const miniSLabel=s=>s&&s.n?'session '+s.n:'the first session';
 // eight steps: done, next, still to come
-function miniJourney(ss){
+function miniJourney(ss,nx){
 const ns=ss.map(s=>num(s.n)).filter(n=>n>0);if(!ns.length||Math.max(...ns)>MINI_PLAN)return '';
 const byN={};ss.forEach(s=>{const n=num(s.n);if(n)byN[n]=s});const top=Math.max(...ns),next=top<MINI_PLAN?top+1:null;
 return `<div class="mini-jr-w"><div class="mini-jr-h"><b>The ${MINI_PLAN}-session programme</b><span>${Object.keys(byN).length} of ${MINI_PLAN} done</span></div>
 <div class="mini-jr" style="--done:${(top-1)/(MINI_PLAN-1)*100}%">${Array.from({length:MINI_PLAN},(_,i)=>{const n=i+1,s=byN[n],ov=s?miniOverall(s.cats||{}):null;
-return `<div class="mini-jr-s ${s?'done':n===next?'next':''}"><span class="d">${s?'✓':n}</span><span class="l">S${n}</span><b>${ov!=null?pfFmt(ov):n===next?'Next':''}</b></div>`}).join('')}</div></div>`;
+return `<div class="mini-jr-s ${s?'done':n===next?'next':''}"><span class="d">${s?'✓':n}</span><span class="l">S${n}</span><b>${ov!=null?pfFmt(ov):n===next?(nx&&num(nx.n)===n?esc(miniShortDay(nx.date)):'Next'):''}</b></div>`}).join('')}</div></div>`;
 }
 function miniInsights(ss){
 const last=ss[ss.length-1],lc=miniCatsOf(last),ks=Object.keys(lc);if(!ks.length)return '';
@@ -7382,10 +7395,11 @@ const fn=String(sm.name||'').split(' ')[0]||'Player';
 const nums=ss.map(s=>num(s.n)).filter(n=>n>0),ofPlan=nums.length&&Math.max(...nums)<=MINI_PLAN;
 const head=`<header class="pf-h mini-pf-h"><div class="mini-pf-who"><span class="av lg mini-pf-av">${ph?`<img src="${esc(ph)}" alt="">`:esc(initials(sm.name))}</span><div><div class="pf-ey">${esc((cfg().short||'Atelier XI').toUpperCase())} · MINI ATELIER</div><h3 class="pf-t">${esc(fn)}’s progress</h3></div></div>
 <div class="pf-meta"><div><span>Player</span><b class="hi">${esc(sm.name||'')}</b></div><div><span>Coach</span><b>${esc(sm.coach||'')}</b></div><div><span>Sessions</span><b>${ss.length}${ofPlan?` of ${MINI_PLAN}`:''}</b></div>${ovs.length?`<div><span>Overall</span><b>${pfFmt(ovs[ovs.length-1])}/10</b>${ovs.length>1?pfChg(ovs[ovs.length-1],ovs[0]):''}</div>`:''}</div></header>`;
-if(!ss.length)return `<section class="pf mini-pf" aria-label="Mini Atelier private sessions">${head}<div class="mini-pf-empty"><b>No rated sessions yet</b><p>After each private session, the coach's ratings, the drills he did and his times show here.</p></div></section>`;
+if(!ss.length)return `<section class="pf mini-pf" aria-label="Mini Atelier private sessions">${head}${miniNextCard(sm)}<div class="mini-pf-empty"><b>No rated sessions yet</b><p>After each private session, the coach's ratings, the drills he did and his times show here.</p></div></section>`;
 const cd=miniChartData(ss),areas=miniAreaScores(last.cats),areas0=two?miniAreaScores(first.cats):null;
 return `<section class="pf mini-pf" aria-label="Mini Atelier private sessions">${head}
-${miniJourney(ss)}
+${miniNextCard(sm)}
+${miniJourney(ss,miniNextOf(sm))}
 <div class="pf-chart">${pfSVG(pfChartPrims(cd),640,640,`Mini Atelier profile of ${sm.name||''}`)}</div>
 <div class="pf-legend"><span><i class="lg-you"></i>${esc(last.n?'Session '+last.n:'Latest session')}</span>${two?`<span><i class="lg-prev"></i>${esc(first.n?'Session '+first.n:'First session')}</span>`:''}<span class="pf-scale">Scale 1–10</span></div>
 <div class="pf-keyrow">${cd.skills.map(s=>`<span><b>${s.code}</b>${esc(s.label)}</span>`).join('')}</div>
@@ -7441,7 +7455,7 @@ const head=`<div class="mini-back"><button class="btn sm" data-act="miniBack">�
 const prog=panel({title:'Progress',tight:false,count:dn.length?dn.length+' rated':null,body:dn.length?`<div class="mini-two"><div><h4 class="mini-h">Latest${last.date?' · '+esc(fmtDateY(last.date)):''}</h4>${miniBars(miniCatsOf(last),true)}</div><div>${miniChart(pts)}</div></div>`:'<p class="muted small" style="margin:0">Rate a session to start the progress profile.</p>'});
 const timed=panel({title:'Timed drills and records',tight:false,body:miniTimedTable(dn.map(s=>({label:s.n?'S'+s.n:fmtDate(s.date),timed:(s.drills||[]).filter(d=>num(d.secs)>0||num(d.score)>0).map(d=>({k:d.k||miniKey(d.name),name:d.name||'',secs:num(d.secs)||null,score:num(d.score)||null}))})))});
 const rows=ss.map(s=>{const c=miniCatsOf(s),ov=miniOverall(c);
-return `<button class="mini-srow" data-act="miniSess" data-id="${esc(s.id)}"><span class="mini-sn">${s.n?esc(String(s.n)):'·'}</span><span class="grow"><b>${esc(s.title||'Session')}</b><span class="muted small">${esc([s.level,s.date?fmtDay(s.date):'No date',(s.drills||[]).length+' drills'].filter(Boolean).join(' · '))}</span></span>
+return `<button class="mini-srow" data-act="miniSess" data-id="${esc(s.id)}"><span class="mini-sn">${s.n?esc(String(s.n)):'·'}</span><span class="grow"><b>${esc(s.title||'Session')}</b><span class="muted small">${esc([s.level,s.date?fmtDay(s.date)+(s.time?' '+s.time:''):'No date',s.place||'',(s.drills||[]).length+' drills'].filter(Boolean).join(' · '))}</span></span>
 ${s.done?`<span class="pill ok">Done</span>`:`<span class="pill plain">Planned</span>`}${s.done&&s.share===false?'<span class="pill">Not shared</span>':''}${ov!=null?`<span class="mini-ov sm">${ov}</span>`:''}</button>`}).join('');
 const sess=panel({title:'Sessions',count:ss.length||null,actions:`<button class="btn sm" data-act="miniNew" data-id="${esc(k.id)}">${ICON.plus} New session</button>`,body:ss.length?`<div class="mini-slist">${rows}</div>`:empty('No sessions yet','Start with Session 1 of the library, or build a blank session and draw your own drills.',`<button class="btn primary" data-act="miniNew" data-id="${esc(k.id)}">${ICON.plus} Plan Session 1</button>`)});
 const pv=panel({title:'What the parent sees',tight:false,actions:`<button class="btn sm" data-act="miniViewParent" data-id="${esc(k.id)}">See it as his parent</button>`,body:`<p class="muted small" style="margin:0 0 10px">${k.parentUids&&k.parentUids.length?'':'<b>No parent linked yet.</b> Send the parent the invite link, then approve him. '}From sessions marked Done and shared: the ratings, the name of each drill and what it works on, the times and counts, and your comment. Never the drawings, how the drills run, your drill-by-drill ratings or private notes.</p><div class="mini-pv">${miniParentBlock(miniSummary(k),k.id)}</div>`});
@@ -7467,6 +7481,8 @@ return `<div class="mini-back"><button class="btn sm" data-act="miniSessClose">�
 <section class="panel mini-shead"><div class="mini-shead-in"><div class="grow"><div class="eyebrow">Mini Atelier · ${esc(k.name||'')}</div><input class="input mini-stitle" value="${esc(s.title||'')}" placeholder="Session title" id="ms_title" data-input="miniS" data-k="title" aria-label="Session title"></div>
 <label class="mini-lbl">Session #<input class="input" type="number" min="1" step="1" value="${s.n??''}" id="ms_n" data-input="miniS" data-k="n"></label>
 <label class="mini-lbl">Date<input class="input" type="date" value="${esc(s.date||'')}" id="ms_date" data-input="miniS" data-k="date"></label>
+<label class="mini-lbl">Time<input class="input" type="time" value="${esc(s.time||'')}" id="ms_time" data-input="miniS" data-k="time"></label>
+<label class="mini-lbl">Place<input class="input" value="${esc(s.place||'')}" id="ms_place" data-input="miniS" data-k="place" placeholder="e.g. Pitch B"></label>
 <label class="mini-lbl">Level<input class="input" value="${esc(s.level||'')}" id="ms_level" data-input="miniS" data-k="level" placeholder="Level 1"></label></div>
 ${s.goal?`<p class="mini-notes">${esc(s.goal)}${s.rest?' · '+esc(s.rest):''}</p>`:''}
 <div class="row mini-sflags"><label class="chk"><input type="checkbox" ${s.done?'checked':''} data-act="miniFlag" data-k="done"> Session done</label><label class="chk"><input type="checkbox" ${s.share!==false?'checked':''} data-act="miniFlag" data-k="share"> Show the ratings to the parent</label><span class="sp"></span>
@@ -7547,11 +7563,11 @@ await W(()=>Store.del('mini/'+k._u+'/kids/'+k.id),'Player deleted');S.ui.miniKid
 miniNew:d=>{const k=miniKidByAny(d.id);if(!k)return;const ss=miniSessOf(k);const next=Math.min(8,Math.max(0,...ss.map(s=>num(s.n)||0))+1);
 modal({title:`New session · ${k.name||''}`,submit:'Create session',wide:true,
 body:`${fld('Start from',`<div class="mini-tpl">${MINI_LIB.map(t=>`<label class="mini-tplrow"><input type="radio" name="tpl" value="${t.n}" ${t.n===next?'checked':''}><span class="mini-sn">${t.n}</span><span class="grow"><b>${esc(t.title)}</b><span class="muted small">${esc(t.level+' · '+t.rest)}</span></span></label>`).join('')}<label class="mini-tplrow"><input type="radio" name="tpl" value="blank"><span class="mini-sn">+</span><span class="grow"><b>Blank session</b><span class="muted small">Add and draw your own drills</span></span></label></div>`)}
-${fld('Date',inp('date',today(),'date'))}`,
+<div class="row" style="gap:12px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1 1 150px">${fld('Date',inp('date',today(),'date'))}</div><div style="flex:1 1 120px">${fld('Time',inp('time',(ss.filter(x=>x.time).slice(-1)[0]||{}).time||'','time'))}</div><div style="flex:2 1 160px">${fld('Place',inp('place',(ss.filter(x=>x.place).slice(-1)[0]||{}).place||'','text','placeholder="e.g. Pitch B"'))}</div></div><p class="muted small" style="margin:0">The parent sees the date, time and topic of the next planned session on his home page.</p>`,
 onSubmit:async f=>{const t=f.tpl==='blank'?null:MINI_LIB.find(x=>String(x.n)===String(f.tpl));
-const o={kidId:k.id,n:t?t.n:(next||null),title:t?t.title:'Private session',level:t?t.level:'',rest:t?t.rest:'',goal:t?t.goal:'',date:f.date||today(),done:false,share:true,
+const o={kidId:k.id,n:t?t.n:(next||null),title:t?t.title:'Private session',level:t?t.level:'',rest:t?t.rest:'',goal:t?t.goal:'',date:f.date||today(),time:f.time||'',place:f.place||'',done:false,share:true,
 drills:t?t.drills.map(miniNewDrill):[miniNewDrill()],cats:{},pnote:'',note:'',at:Date.now(),by:S.me.id||null};
-const id=await W(()=>Store.add('mini/'+k._u+'/sessions',o),'Session created');miniOpenSess(k._u,{...o,id})}});
+const id=await W(()=>Store.add('mini/'+k._u+'/sessions',o),'Session created');miniOpenSess(k._u,{...o,id});await miniPush(k,{...o,id})}});
 },
 miniSess:d=>{const k=miniKids().find(x=>x.id===S.ui.miniKid);if(!k)return;const s=miniSessOf(k).find(x=>x.id===d.id);if(s)miniOpenSess(k._u,s)},
 miniSessClose:()=>{const close=()=>{MS.open=false;S.ui.miniSess=null;render();window.scrollTo(0,0)};if(JSON.stringify(MS.d)!==MS.orig)confirmBox('Leave without saving?','Your changes to this session will be lost.','Discard changes',close);else close()},
@@ -7728,7 +7744,7 @@ S.authSeen=1;
 /* new versions: GitHub Pages lets phones keep the old page for up to 10 minutes after an upload.
 The app looks for a newer copy when it opens (and reloads once by itself) and each time it comes
 back on screen (reloads if no window is open, otherwise offers a Refresh button). */
-const BUILD_ID='1797242958';
+const BUILD_ID='1797244248';
 let updBusy=0,updOffered=0;
 async function checkUpdate(opening){
 if(updBusy||updOffered||!/^https?:$/.test(location.protocol)||/__BUILD/.test(BUILD_ID))return;updBusy=1;
