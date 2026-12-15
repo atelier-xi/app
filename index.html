@@ -43,6 +43,7 @@ img{max-width:100%}
 .mini-pd2{background:var(--paper);border-radius:14px;padding:11px 13px;display:flex;flex-direction:column;gap:3px;min-width:0}.mini-pd2 b{font:600 14px/1.25 var(--f-body)}.mini-pf .mini-pds{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}@media (max-width:560px){.mini-pf .mini-pds{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mini-viewbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.mini-viewbar h4{margin:0 0 4px}.mini-viewbar p{margin:0}
 /* Mini Atelier: the next planned session, for the parent */.mini-next{margin-top:16px;border-radius:20px;padding:16px 18px;background:#0B1730;color:#EEF2F9;display:grid;gap:10px;position:relative;overflow:hidden}.mini-next::after{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:140px;height:140px;border-radius:50%;border:2px solid rgba(110,155,244,.25)}.mini-next-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.mini-next-ey{font:800 10.5px/1.2 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:#6E9BF4}.mini-next-in{font:700 12px/1 var(--f-body);padding:6px 10px;border-radius:999px;background:#6E9BF4;color:#0B1730;white-space:nowrap}.mini-next-when b{display:block;font:italic 800 30px/1 var(--f-display);text-transform:uppercase;color:#fff}.mini-next-when em{display:block;font-style:normal;font-size:14px;margin-top:5px;color:rgba(238,242,249,.8)}.mini-next-what{display:flex;align-items:center;gap:12px;padding-top:10px;border-top:1px solid rgba(238,242,249,.14)}.mini-next-n{flex:none;width:36px;height:36px;border-radius:12px;background:#2F6BE0;color:#fff;display:grid;place-items:center;font:700 15px var(--f-display)}.mini-next-what b{display:block;font:600 15px/1.25 var(--f-body)}.mini-next-what em{display:block;font-style:normal;font-size:12.5px;color:rgba(238,242,249,.7);margin-top:2px}.mini-jr-s.next b{white-space:nowrap}
+/* one kit to the printing */.ko-name{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:inherit;color:inherit;border-radius:6px;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:4px}.ko-name svg{flex:none;opacity:.55}.ko-name:hover{text-decoration-color:currentColor}.ko-name:hover svg{opacity:1}.ko-name:focus-visible{outline:2px solid var(--btn-bg);outline-offset:2px}.kpo{border:2px solid var(--fg);border-radius:18px;padding:14px;display:grid;gap:10px;background:var(--paper)}.kpo span{display:block;font:700 10px/1.2 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.kpo-big{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px}.kpo-big>div{border:2px solid var(--fg);border-radius:14px;padding:10px 12px;min-width:0}.kpo-n b{display:block;font:italic 800 72px/1 var(--f-display);text-align:center;margin-top:4px}.kpo-nm b{display:block;font:italic 800 36px/1.1 var(--f-display);margin-top:14px;overflow-wrap:anywhere;letter-spacing:.04em}.kpo-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.7fr) minmax(0,.7fr);gap:10px}.kpo-row>div,.kpo-for{background:var(--paper-2);border-radius:12px;padding:9px 12px;min-width:0}.kpo-row b{display:block;font:600 15px/1.25 var(--f-body);margin-top:4px}.kpo-for b{font:600 16px/1.25 var(--f-body)}.kpo-for em{font-style:normal;color:var(--muted);margin-inline-start:8px;font-size:13px}
 </style>
 </head>
 <body>
@@ -2173,7 +2174,7 @@ body=`<div class="toolbar kit-tb"><label class="search kit-search"><span class="
 <div class="kit-f">${pickSel('app',payOpts,'all','Payment')}${pickSel('apf',stageOpts,'all','Kelme & printing')}${filtered?`<button class="btn sm ghost" data-act="kitClearF">Clear</button>`:''}</div>
 <div class="kit-tbb">${PLATFORM.canDownload()?`<button class="btn" data-act="kitPdfMenu">${ICON.pdf} PDF</button>`:''}<button class="btn primary" data-act="editOrder" ${D.apparelItems.length?'':'disabled'}>${ICON.plus} New order</button></div></div>
 ${one?kitBuyerCard(one):''}
-${panel({title:'Orders',count:rows.length,body:rows.length?`${(S.ui.apf||'all')==='kelmesent'?kelmeBatches(rows):''}${(S.ui.apf||'all')==='forkelme'&&rows.some(o=>!o.kelmeSent)?`<div class="kb-sum"><div class="kb-row"><span class="grow">${rows.filter(o=>!o.kelmeSent).length} of these aren’t marked as sent yet.</span><button class="btn sm primary" data-act="kelmeMarkSent">${ICON.check} Mark ${rows.filter(o=>!o.kelmeSent).length} as sent to Kelme</button></div></div>`:''}<div class="ko-cards">${rows.map(kitOrderCard).join('')}</div><div class="tbl-wrap ko-table"><table class="tbl"><thead><tr><th>Date</th><th>Buyer</th><th>Item</th><th class="r">Total</th><th>Payment</th><th>Progress</th><th></th></tr></thead><tbody>${rows.map(o=>{const st=orderStatus(o),owe=Math.max(0,orderTotal(o)-orderPaid(o)),tag=kitTag(o);return `<tr class="${o.delivered?'ko-done':''}"><td class="nowrap">${esc(fmtDate(o.date))}</td><td class="strong">${esc(buyerName(o))}</td><td><div class="it-row">${itemThumb(byId(D.apparelItems,o.itemId),'sm')}<div><div>${esc(itemName(o.itemId))}${num(o.qty)>1?` × ${num(o.qty)}`:''}</div><div class="mono small muted nowrap">${esc([o.size?'Size '+o.size:'',tag].filter(Boolean).join(' · '))}</div></div></div></td><td class="r strong">${money(orderTotal(o))}</td><td>${st==='free'?'<span class="pill plain">Scholarship</span>':st==='paid'?'<span class="pill ok">Paid</span>':`<button class="pill bad ko-pay" data-act="payOrder" data-id="${o.id}" title="Record a payment">Owes ${money(owe)}</button>`}</td><td>${kitStepsMini(o)}${o.printProblem?`<div class="ko-n bad">Printing problem${o.printProblemAt?' · '+esc(fmtDate(o.printProblemAt)):''}</div>`:o.delivered&&o.deliveredAt?`<div class="ko-n ok">Handed over ${esc(fmtDate(o.deliveredAt))}</div>`:''}</td><td class="r"><button class="btn sm ghost ko-more" data-act="kitMore" data-id="${o.id}" aria-label="More for this order">⋯</button></td></tr>`}).join('')}</tbody></table></div>`:empty(O.length?'No matches':'No orders yet',O.length&&S.ui.apq?`Nothing matches “${esc(S.ui.apq)}”. Check the spelling, or clear the search.`:D.apparelItems.length?'Log kit requests here, even before they’re paid, so you know what to order.':'Add your kit and apparel to the catalogue first.',D.apparelItems.length||O.length?'':`<button class="btn primary" data-act="editItem">${ICON.plus} Add item</button>`)})}`;
+${panel({title:'Orders',count:rows.length,body:rows.length?`${(S.ui.apf||'all')==='kelmesent'?kelmeBatches(rows):''}${(S.ui.apf||'all')==='forkelme'&&rows.some(o=>!o.kelmeSent)?`<div class="kb-sum"><div class="kb-row"><span class="grow">${rows.filter(o=>!o.kelmeSent).length} of these aren’t marked as sent yet.</span><button class="btn sm primary" data-act="kelmeMarkSent">${ICON.check} Mark ${rows.filter(o=>!o.kelmeSent).length} as sent to Kelme</button></div></div>`:''}<div class="ko-cards">${rows.map(kitOrderCard).join('')}</div><div class="tbl-wrap ko-table"><table class="tbl"><thead><tr><th>Date</th><th>Buyer</th><th>Item</th><th class="r">Total</th><th>Payment</th><th>Progress</th><th></th></tr></thead><tbody>${rows.map(o=>{const st=orderStatus(o),owe=Math.max(0,orderTotal(o)-orderPaid(o)),tag=kitTag(o);return `<tr class="${o.delivered?'ko-done':''}"><td class="nowrap">${esc(fmtDate(o.date))}</td><td class="strong"><button type="button" class="ko-name" data-act="kitPrintOne" data-id="${o.id}" title="Send this kit to printing">${esc(buyerName(o))}${KIT_PRINT_IC}</button></td><td><div class="it-row">${itemThumb(byId(D.apparelItems,o.itemId),'sm')}<div><div>${esc(itemName(o.itemId))}${num(o.qty)>1?` × ${num(o.qty)}`:''}</div><div class="mono small muted nowrap">${esc([o.size?'Size '+o.size:'',tag].filter(Boolean).join(' · '))}</div></div></div></td><td class="r strong">${money(orderTotal(o))}</td><td>${st==='free'?'<span class="pill plain">Scholarship</span>':st==='paid'?'<span class="pill ok">Paid</span>':`<button class="pill bad ko-pay" data-act="payOrder" data-id="${o.id}" title="Record a payment">Owes ${money(owe)}</button>`}</td><td>${kitStepsMini(o)}${o.printProblem?`<div class="ko-n bad">Printing problem${o.printProblemAt?' · '+esc(fmtDate(o.printProblemAt)):''}</div>`:o.delivered&&o.deliveredAt?`<div class="ko-n ok">Handed over ${esc(fmtDate(o.deliveredAt))}</div>`:''}</td><td class="r"><button class="btn sm ghost ko-more" data-act="kitMore" data-id="${o.id}" aria-label="More for this order">⋯</button></td></tr>`}).join('')}</tbody></table></div>`:empty(O.length?'No matches':'No orders yet',O.length&&S.ui.apq?`Nothing matches “${esc(S.ui.apq)}”. Check the spelling, or clear the search.`:D.apparelItems.length?'Log kit requests here, even before they’re paid, so you know what to order.':'Add your kit and apparel to the catalogue first.',D.apparelItems.length||O.length?'':`<button class="btn primary" data-act="editItem">${ICON.plus} Add item</button>`)})}`;
 }else if(t.cur==='team'){body=kitTeamView();
 }else if(t.cur==='summary'){
 const rows=D.apparelItems.map(it=>{const os=O.filter(o=>o.itemId===it.id);const u=st=>sum(os.filter(o=>orderStatus(o)===st),o=>o.qty);const sizes={};os.forEach(o=>{const k=o.size||'—';sizes[k]=(sizes[k]||0)+num(o.qty)});return {it,sold:u('paid'),part:u('partial'),req:u('requested'),total:sum(os,o=>o.qty),coll:sum(os,orderPaid),out:sum(os,o=>Math.max(0,orderTotal(o)-orderPaid(o))),deliv:sum(os.filter(o=>o.delivered),o=>o.qty),sizes,profit:it.cost==null||it.cost===''?null:sum(os.filter(o=>orderStatus(o)==='paid'),o=>num(o.qty)*(num(o.unitPrice)-num(it.cost)))}}).sort(by(r=>r.total,-1));
@@ -2200,7 +2201,7 @@ const st=orderStatus(o),tag=kitTag(o),p=o.playerId?byId(D.players,o.playerId):nu
 const pill=st==='free'?'<span class="pill plain">Scholarship</span>':st==='paid'?'<span class="pill ok">Paid</span>':`<button class="pill bad ko-pay" data-act="payOrder" data-id="${o.id}" title="Record a payment">Owes ${money(owe)}</button>`;
 const notes=[o.printProblem?`<span class="ko-n bad">Printing problem${o.printProblemAt?' · '+esc(fmtDate(o.printProblemAt)):''}</span>`:'',o.delivered&&o.deliveredAt?`<span class="ko-n ok">Handed over ${esc(fmtDate(o.deliveredAt))}</span>`:o.kelmeSent&&!o.kelme?`<span class="ko-n">Sent to Kelme ${esc(fmtDate(o.kelmeSent))}</span>`:''].filter(Boolean).join('');
 const partly=st==='partial';
-return `<article class="ko-card ${o.delivered?'done':''}"><div class="ko-h"><div class="t grow">${esc(buyerName(o))}</div>${pill}</div>
+return `<article class="ko-card ${o.delivered?'done':''}"><div class="ko-h"><div class="t grow"><button type="button" class="ko-name" data-act="kitPrintOne" data-id="${o.id}" title="Send this kit to printing">${esc(buyerName(o))}${KIT_PRINT_IC}</button></div>${pill}</div>
 <div class="ko-i"><div class="kt-oi">${itemThumb(byId(D.apparelItems,o.itemId),'sm')}<div><div class="t">${esc(itemName(o.itemId))}${num(o.qty)>1?` × ${num(o.qty)}`:''}</div><div class="s">${esc([o.size?'Size '+o.size:'',tag,fmtDate(o.date),p&&p.group].filter(Boolean).join(' · '))}</div></div></div><div class="ko-m"><b>${money(partly?orderPaid(o):orderTotal(o))}</b>${partly?`<span>of ${money(orderTotal(o))}</span>`:''}</div></div>
 <div class="ko-f">${kitStepsMini(o)}<button class="btn sm ghost ko-more" data-act="kitMore" data-id="${o.id}" aria-label="More for this order">⋯</button></div>${notes?`<div class="ko-ns">${notes}</div>`:''}</article>`;
 }
@@ -2225,7 +2226,7 @@ modal({title:'Download a PDF',body:`<div class="kpm">${it('kelmePdf','For Kelme'
 // ⋯ on a phone card: everything that isn't a step
 kitMore:d=>{const o=byId(D.apparelOrders,d.id);if(!o)return;const st=orderStatus(o);
 const it=(act,t,extra='')=>`<button type="button" class="kpm-i" data-act="${act}" data-id="${o.id}" ${extra}><b>${t}</b></button>`;
-modal({title:`${buyerName(o)} · ${itemName(o.itemId)}`,body:`<div class="kpm">${st!=='paid'&&st!=='free'?it('payOrder','Record a payment'):''}${st==='requested'?it('kitFree','Scholarship (free kit, no payment)'):''}${it('openInvoice','Invoice','data-kind="order"')}${it('editOrder','Edit the order')}</div>`,submit:null,onOpen:kpmClose})},
+modal({title:`${buyerName(o)} · ${itemName(o.itemId)}`,body:`<div class="kpm">${st!=='paid'&&st!=='free'?it('payOrder','Record a payment'):''}${st==='requested'?it('kitFree','Scholarship (free kit, no payment)'):''}${it('kitPrintOne','Send to printing')}${it('openInvoice','Invoice','data-kind="order"')}${it('editOrder','Edit the order')}</div>`,submit:null,onOpen:kpmClose})},
 });
 /* "Sent to Kelme": one line per batch (the day the Kelme list was made) */
 function kelmeBatches(rows){
@@ -5077,6 +5078,55 @@ await sendPdf(pagesToPdf(cvs,nm),nm+'.pdf',`${cfg().short||''} printing list · 
 }});
 };
 
+/* ---------- One kit to the printing: only this player's details, very clear ---------- */
+const KIT_PRINT_IC='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>';
+function kitPrintFacts(o){const p=o.playerId?byId(D.players,o.playerId):null;const has=x=>x!=null&&String(x).trim()!=='';
+return {player:buyerName(o),group:p&&p.group||'',item:itemName(o.itemId),size:o.size||'',qty:Math.max(1,num(o.qty||1)),
+number:has(o.kitNumber)?String(o.kitNumber).trim():'',name:String(o.kitName||'').trim().toUpperCase(),ref:String(o.id||'').slice(-6).toUpperCase()}}
+function kitPrintText(o){const k=kitPrintFacts(o),c=cfg();
+return [`*${c.short||'Atelier XI'} · 1 kit to print*`,'',`Player: ${k.player}${k.group?' ('+k.group+')':''}`,`Item: ${k.item}`,`Size: ${k.size||'—'}`,`Number: ${k.number||'— (no number)'}`,`Name on kit: ${k.name||'— (no name)'}`,`Quantity: ${k.qty}`,'',`Please check the number and the name before printing. Thank you!`].join('\n')}
+async function drawPrintOne(o){
+const k=kitPrintFacts(o);await invFonts();const W=cpWriter('PRINTING · 1 KIT');W.page();
+await cpCover(W,'To print · 1 kit',`${k.player}${k.group?' · '+k.group:''} · ref ${k.ref}`);
+const g=W.g(),L=CP_M,R=W.R,w=R-L;let y=W.y+20;
+const box=(x,yy,bw,bh,fill,stroke)=>{g.fillStyle=fill;g.fillRect(x,yy,bw,bh);if(stroke){g.strokeStyle=stroke;g.lineWidth=4;g.strokeRect(x+2,yy+2,bw-4,bh-4)}};
+const lab=(s,x,yy,c)=>W.text(s,x,yy,`500 18px ${CP_F.m}`,c||CP_C.MUTED,'left',3);
+// the two things the printer prints, very big
+const bh=330,gap=24,nw=Math.round(w*0.38);
+box(L,y,nw,bh,'#FFFFFF',CP_C.NAVY);lab('NUMBER',L+28,y+46);
+W.text(k.number||'—',L+nw/2,y+bh-56,`700 ${k.number&&k.number.length>2?190:240}px ${CP_F.d}`,CP_C.NAVY,'center');
+box(L+nw+gap,y,w-nw-gap,bh,'#FFFFFF',CP_C.NAVY);lab('NAME ON KIT',L+nw+gap+28,y+46);
+const nf=s=>{for(const px of [120,100,84,70,58]){g.font=`700 ${px}px ${CP_F.d}`;if(g.measureText(s).width<=w-nw-gap-60)return px}return 50};
+const nmS=k.name||'—';W.text(nmS,L+nw+gap+(w-nw-gap)/2,y+bh/2+48,`700 ${nf(nmS)}px ${CP_F.d}`,CP_C.NAVY,'center',4);
+y+=bh+gap;
+// item, size, quantity
+const ws=[0.52,0.26,0.22].map(r=>(w-gap*2)*r);let cx=L;[['ITEM',k.item],['SIZE',k.size||'—'],['QUANTITY',String(k.qty)]].forEach(([l,v],i)=>{const x=cx,cw=ws[i];cx+=cw+gap;box(x,y,cw,170,CP_C.SOFT);lab(l,x+24,y+42);
+let f=`700 92px ${CP_F.d}`;if(i===0){for(const px of [42,36,30,26]){f=`600 ${px}px ${CP_F.b}`;g.font=f;if(g.measureText(v).width<=cw-48)break}}
+W.text(W.fit(v,f,cw-48),x+24,y+(i===0?112:136),f,CP_C.INK)});
+y+=170+gap;
+// who it is for
+box(L,y,w,130,CP_C.SOFT);lab('FOR',L+24,y+42);W.text(W.fit(k.player+(k.group?'  ·  '+k.group:''),`600 44px ${CP_F.b}`,w-48),L+24,y+100,`600 44px ${CP_F.b}`,CP_C.INK);
+y+=130+40;W.y=y;
+if(!k.number&&!k.name)W.note('This kit has no number and no name to print.');
+W.note('Please check the number and the name before printing. Questions: '+[cfg().short,cfg().phone].filter(Boolean).join(' · '));
+return W.finish();
+}
+ACT.kitPrintOne=d=>{const o=byId(D.apparelOrders,d.id);if(!o)return;$$('.scrim').forEach(x=>x.remove());const k=kitPrintFacts(o),txt=kitPrintText(o);
+modal({title:'Send to printing',wide:true,body:`<p class="muted small" style="margin:0">Only this kit goes to the printing: no other players, no prices, no payments.</p>
+${!k.number&&!k.name?`<div class="callout warn" style="margin:0"><h4>Nothing to print yet</h4><p>This kit has no number and no name. Add them in “Edit the order” first.</p></div>`:''}
+<div class="kpo"><div class="kpo-big"><div class="kpo-n"><span>Number</span><b>${esc(k.number||'—')}</b></div><div class="kpo-nm"><span>Name on kit</span><b>${esc(k.name||'—')}</b></div></div>
+<div class="kpo-row"><div><span>Item</span><b>${esc(k.item)}</b></div><div><span>Size</span><b>${esc(k.size||'—')}</b></div><div><span>Quantity</span><b>${k.qty}</b></div></div>
+<div class="kpo-for"><span>For</span><b>${esc(k.player)}</b>${k.group?`<em>${esc(k.group)}</em>`:''}</div></div>
+<div class="row" style="flex-wrap:wrap;gap:8px"><button type="button" class="btn primary" id="kpoPdf">${KIT_PRINT_IC} Send as PDF</button><button type="button" class="btn" id="kpoWa">${ICON.wa} Send as a message</button><button type="button" class="btn" id="kpoCopy">Copy message</button>${S.ui&&o?`<button type="button" class="btn ghost" data-act="editOrder" data-id="${o.id}">Edit the order</button>`:''}</div>`,
+onOpen:f=>{
+f.querySelector('#kpoPdf').addEventListener('click',async()=>{if(!PLATFORM.canDownload())return toast('Downloads aren’t available here.',true);
+const nm=`${cfg().short||'Academy'} - Print - ${k.player}${k.number?' '+k.number:''}`.replace(/[\\/:*?"<>|]+/g,' ');toast('Making the PDF…');
+try{const cvs=await drawPrintOne(o);await sendPdf(pagesToPdf(cvs,nm),nm+'.pdf',txt.replace(/\*/g,''))}catch(e){toast('Couldn’t make the PDF: '+errMsg(e),true)}});
+f.querySelector('#kpoWa').addEventListener('click',()=>waOpen(waChatUrl('',txt)));
+f.querySelector('#kpoCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(txt);toast('Message copied')}catch(e){toast('Couldn’t copy here.',true)}});
+}});
+};
+
 /* ---------- Order for Kelme: paid kits Kelme hasn't made yet (no prices) ---------- */
 async function drawKelmeList(rows,sub){
 await invFonts();const W=cpWriter('ORDER FOR KELME');W.page();await cpCover(W,'Order for Kelme',sub);
@@ -7744,7 +7794,7 @@ S.authSeen=1;
 /* new versions: GitHub Pages lets phones keep the old page for up to 10 minutes after an upload.
 The app looks for a newer copy when it opens (and reloads once by itself) and each time it comes
 back on screen (reloads if no window is open, otherwise offers a Refresh button). */
-const BUILD_ID='1797244248';
+const BUILD_ID='1797319549';
 let updBusy=0,updOffered=0;
 async function checkUpdate(opening){
 if(updBusy||updOffered||!/^https?:$/.test(location.protocol)||/__BUILD/.test(BUILD_ID))return;updBusy=1;
