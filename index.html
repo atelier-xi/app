@@ -50,6 +50,9 @@ img{max-width:100%}
 /* say the match */.mv-rec{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;background:var(--paper-2)}.mv-mic{flex:none;width:60px;height:60px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--btn-bg);color:var(--btn-fg);cursor:pointer;box-shadow:0 8px 18px -10px rgba(0,0,0,.45)}.mv-mic svg{width:26px;height:26px}.mv-mic.on{background:#D64545;color:#fff;animation:mvPulse 1.2s ease-in-out infinite}@keyframes mvPulse{0%,100%{box-shadow:0 0 0 0 rgba(214,69,69,.45)}50%{box-shadow:0 0 0 12px rgba(214,69,69,0)}}@media (prefers-reduced-motion:reduce){.mv-mic.on{animation:none}}.mv-btn svg{width:16px;height:16px}.mv-heard h4{display:flex;align-items:center;gap:6px;margin:0 0 6px}.mv-heard h4 svg{width:16px;height:16px}.mv-heard p{margin:4px 0}.mv-q{font-style:italic}
 /* invoice: fix it right here */.inv-fix{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:10px}.inv-fix-l{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;flex:1 1 200px}.inv-fix .check{flex:1 1 100%}/* unpaid contributions */.cu-list{display:flex;flex-direction:column}.cu-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;align-items:center;gap:10px 14px;padding:12px 16px;border-top:1px solid var(--line-2)}.cu-row:first-child{border-top:0}.cu-who{display:flex;align-items:center;gap:10px;min-width:0}.cu-nm{display:flex;flex-direction:column;min-width:0}.cu-nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cu-amt{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.cu-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.cu-acts .btn svg{width:14px;height:14px}.cu-tot{font:italic 800 18px/1 var(--f-display);color:var(--bad,#C0392B)}.cu-nofee{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}@media (max-width:760px){.cu-row{grid-template-columns:minmax(0,1fr) auto;padding:12px}.cu-acts{grid-column:1/-1;justify-content:flex-start}}
 .cu-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}.cu-sum>div{background:var(--paper);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;box-shadow:var(--card-sh)}.cu-sum b{font:italic 800 28px/1 var(--f-display);color:var(--fg)}.cu-sum b.cu-bad{color:var(--bad,#C0392B)}.cu-sum span{font-size:12px;color:var(--muted);line-height:1.3}@media (max-width:420px){.cu-sum b{font-size:22px}.cu-sum>div{padding:10px}}
+/* competition discounts */.cd-quick{display:flex;flex-wrap:wrap;gap:6px}.cd-res{padding:10px 12px;border-radius:12px;background:var(--paper-2);font-size:14px}.cd-del{color:var(--bad,#C0392B);justify-self:start}.sq-disc.on{border-color:var(--ok,#2E7D4F);color:var(--ok,#2E7D4F)}
+@media (max-width:760px){.cu-row{grid-template-columns:minmax(0,1fr) minmax(0,48%)}.cu-amt{align-items:flex-end;text-align:end}}
+.cu-nm b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -1889,6 +1892,9 @@ if(x.playerId&&x.direction!=='out'){const t=ts.find(t=>(t.playerIds||[]).include
 return ts.length===1?ts[0]:null}
 const compPayTid=(c,x)=>{const t=compPayTeam(c,x);return t?t.id:''};
 const teamFeeOf=t=>t&&t.fee!=null&&t.fee!==''?num(t.fee):0;
+// a player's discount in a category, and what he pays after it
+const teamDiscOf=(t,pid)=>{const d=t&&t.disc&&pid&&t.disc[pid];const base=teamFeeOf(t);return d&&num(d.amount)>0&&base>0?{amount:Math.min(num(d.amount),base),note:String(d.note||'')}:null};
+const teamDueOf=(t,pid)=>{const f=teamFeeOf(t);if(!(f>0))return 0;const d=teamDiscOf(t,pid);return Math.max(0,Math.round((f-(d?d.amount:0))*100)/100)};
 function teamPaid(cid,tid,pid){const c=byId(D.competitions,cid);return sum(D.compPayments.filter(p=>p.competitionId===cid&&p.playerId===pid&&p.direction!=='out'&&compPayTid(c,p)===tid),p=>p.amount)}
 function fixtureRow(m,o={}){
 const comp=byId(D.competitions,m.competitionId);const us=cfg().short;const home=m.homeAway!=='away';
@@ -1998,25 +2004,40 @@ function compUnpaid(cid){const rows=[],nofee=[];const ord={ongoing:0,upcoming:1,
 D.competitions.filter(c=>!cid||c.id===cid).sort(by(c=>(ord[compState(c)]??3)+(c.start||'')+c.name)).forEach(c=>compTeams(c).forEach(tm=>{
 const sq=(tm.playerIds||[]).filter(id=>byId(D.players,id));if(!sq.length)return;const fee=teamFeeOf(tm);
 if(!(fee>0)){nofee.push({c,t:tm,n:sq.length});return}
-sq.forEach(pid=>{const paid=teamPaid(c.id,tm.id,pid),owes=Math.round((fee-paid)*100)/100;if(owes>0.004)rows.push({c,t:tm,p:byId(D.players,pid),fee,paid,owes})})}));
+sq.forEach(pid=>{const due=teamDueOf(tm,pid),paid=teamPaid(c.id,tm.id,pid),owes=Math.round((due-paid)*100)/100;if(owes>0.004)rows.push({c,t:tm,p:byId(D.players,pid),fee:due,base:fee,disc:teamDiscOf(tm,pid),paid,owes})})}));
 rows.sort(by(r=>String((ord[compState(r.c)]??3))+(r.c.start||'')+r.c.name+'|'+teamLabel(r.t)+'|'+r.p.name));return {rows,nofee}}
 const compLastPay=(c,tid,pid)=>D.compPayments.filter(y=>y.competitionId===c.id&&y.playerId===pid&&y.direction!=='out'&&compPayTid(c,y)===tid).sort(by(y=>(y.date||'')+String(y.at||'').padStart(15,'0'))).pop();
 function compUnpaidRow(r,showComp){const lp=compLastPay(r.c,r.t.id,r.p.id);const multi=compTeams(r.c).length>1;
 return `<div class="cu-row"><div class="cu-who">${avatar(r.p)}<div class="cu-nm"><b>${esc(r.p.name)}</b><span class="muted small">${esc([showComp?r.c.name:'',multi||showComp?teamLabel(r.t):'',r.p.status==='inactive'?'Left the academy':''].filter(Boolean).join(' · '))}</span></div></div>
-<div class="cu-amt"><span class="pill bad">Owes ${money(r.owes)}</span><span class="muted small">${r.paid>0?`Paid ${money(r.paid)} of ${money(r.fee)}`:`${money(r.fee)} · nothing paid yet`}</span></div>
-<div class="cu-acts"><button class="btn sm primary" data-act="editCompPay" data-c="${esc(r.c.id)}" data-t="${esc(r.t.id)}" data-p="${esc(r.p.id)}" data-amt="${r.owes}">Pay</button><button class="btn sm wa-btn" data-act="compRemind" data-c="${esc(r.c.id)}" data-t="${esc(r.t.id)}" data-p="${esc(r.p.id)}">${ICON.wa} Remind</button>${lp?`<button class="btn sm ghost" data-act="openInvoice" data-kind="comp" data-id="${esc(lp.id)}">Invoice</button>`:''}</div></div>`}
+<div class="cu-amt"><span class="pill bad">Owes ${money(r.owes)}</span><span class="muted small">${r.paid>0?`Paid ${money(r.paid)} of ${money(r.fee)}`:`${money(r.fee)} · nothing paid yet`}${r.disc?` · after a ${money(r.disc.amount)} discount`:''}</span></div>
+<div class="cu-acts"><button class="btn sm primary" data-act="editCompPay" data-c="${esc(r.c.id)}" data-t="${esc(r.t.id)}" data-p="${esc(r.p.id)}" data-amt="${r.owes}">Pay</button><button class="btn sm wa-btn" data-act="compRemind" data-c="${esc(r.c.id)}" data-t="${esc(r.t.id)}" data-p="${esc(r.p.id)}">${ICON.wa} Remind</button><button class="btn sm ghost" data-act="compDisc" data-c="${esc(r.c.id)}" data-t="${esc(r.t.id)}" data-p="${esc(r.p.id)}">${r.disc?'−'+money(r.disc.amount):'Discount'}</button>${lp?`<button class="btn sm ghost" data-act="openInvoice" data-kind="comp" data-id="${esc(lp.id)}">Invoice</button>`:''}</div></div>`}
 function compUnpaidView(cid,un,cf){un=un||compUnpaid(cid);const rows=un.rows.filter(r=>!cf||r.t.id===cf),nofee=un.nofee.filter(x=>!cf||x.t.id===cf);
 const tot=sum(rows,r=>r.owes),part=rows.filter(r=>r.paid>0).length;
 const groups=[];rows.forEach(r=>{const k=cid?r.t.id:r.c.id;let g=groups.find(x=>x.k===k);if(!g){g={k,c:r.c,t:r.t,rows:[]};groups.push(g)}g.rows.push(r)});
 const multiCat=cid&&groups.length>1;
-const full=sum((cid?[byId(D.competitions,cid)]:D.competitions).filter(Boolean),c=>sum(compTeams(c).filter(tm=>(!cf||tm.id===cf)&&teamFeeOf(tm)>0),tm=>(tm.playerIds||[]).filter(id=>byId(D.players,id)&&teamPaid(c.id,tm.id,id)>=teamFeeOf(tm)).length));
+const full=sum((cid?[byId(D.competitions,cid)]:D.competitions).filter(Boolean),c=>sum(compTeams(c).filter(tm=>(!cf||tm.id===cf)&&teamFeeOf(tm)>0),tm=>(tm.playerIds||[]).filter(id=>byId(D.players,id)&&teamPaid(c.id,tm.id,id)>=teamDueOf(tm,id)).length));
 return `<div class="cu-sum"><div><b>${rows.length}</b><span>player${rows.length===1?' owes':'s owe'}</span></div><div><b class="cu-bad">${money(tot)}</b><span>left to collect${part?` · ${part} paid part`:''}</span></div><div><b>${full}</b><span>fully paid</span></div></div>
 ${nofee.length?`<div class="callout"><h4>${nofee.length===1?'One category has':nofee.length+' categories have'} no contribution amount</h4><p>Their players aren’t checked. Set what each player pays:</p><div class="cu-nofee">${nofee.map(x=>`<button class="btn sm" data-act="editTeam" data-c="${esc(x.c.id)}" data-t="${esc(x.t.id)}">${esc(cid?teamLabel(x.t):x.c.name+' · '+teamLabel(x.t))} · ${x.n} player${x.n===1?'':'s'}</button>`).join('')}</div></div>`:''}
 ${rows.length?groups.map(g=>panel({title:cid?(multiCat?teamLabel(g.t):'Still to pay'):g.c.name,count:g.rows.length,actions:`<span class="cu-tot">${money(sum(g.rows,r=>r.owes))}</span>${!cid?`<button class="btn sm ghost" data-act="openComp" data-id="${esc(g.c.id)}">Open</button>`:''}`,body:`<div class="cu-list">${g.rows.map(r=>compUnpaidRow(r,false)).join('')}</div>`})).join('')+
 `<div class="row" style="justify-content:flex-end"><button class="btn" data-act="compUnpaidCopy" data-c="${esc(cid||'')}" data-t="${esc(cf||'')}">Copy the list</button></div>`
 :`<div class="panel">${empty('Everyone has paid',nofee.length?'Everyone in the categories with a contribution amount has paid.':'Nobody in a squad owes a contribution.')}</div>`}`}
+ACT.compDisc=d=>{const c=byId(D.competitions,d.c);const tm=c&&compTeams(c).find(x=>x.id===d.t);const p=byId(D.players,d.p);if(!c||!tm||!p)return;$$('.scrim').forEach(x=>x.remove());
+const base=teamFeeOf(tm);if(!(base>0))return toast(`Set the contribution for ${teamLabel(tm)} first, in the category’s Details.`,true);
+const cur=teamDiscOf(tm,p.id),paid=teamPaid(c.id,tm.id,p.id);
+modal({title:`Discount · ${p.name}`,submit:'Save discount',body:`<p class="muted small" style="margin:0">${esc(c.name)} · ${esc(teamLabel(tm))} · contribution ${money(base)}${paid>0?` · paid so far ${money(paid)}`:''}</p>
+<div class="cd-quick" role="group" aria-label="Quick discounts">${[[10,'10%'],[25,'25%'],[50,'50%'],[100,'Free']].map(([pc,l])=>`<button type="button" class="btn sm" data-pc="${pc}">${l}</button>`).join('')}</div>
+${fld('Discount ('+fin().currency+')',inp('amount',cur?cur.amount:'','number','min="0" step="0.01" inputmode="decimal" placeholder="e.g. 25"'))}
+${fld('Reason (shown on the invoice)',inp('note',cur?cur.note:'','text','maxlength="60" placeholder="Sibling, scholarship…"'))}
+<div class="cd-res" id="cdRes" aria-live="polite"></div>${cur?`<button type="button" class="link cd-del" id="cdDel">Remove the discount</button>`:''}`,
+onOpen:f=>{const a=f.querySelector('#f_amount'),r=f.querySelector('#cdRes');
+const up=()=>{const v=Math.min(base,Math.max(0,num(a.value))),due=Math.round((base-v)*100)/100;r.innerHTML=v>0?(due<=0?`Free place: nothing to pay`:`Pays <b>${money(due)}</b> instead of ${money(base)}${paid>0?` · ${paid>=due?'nothing left to pay':money(due-paid)+' left to pay'}`:''}`):`Pays the full ${money(base)}`};
+f.querySelectorAll('[data-pc]').forEach(b=>b.addEventListener('click',()=>{a.value=Math.round(base*num(b.dataset.pc))/100;up()}));a.addEventListener('input',up);up();
+const del=f.querySelector('#cdDel');del&&del.addEventListener('click',async()=>{$$('.scrim').forEach(x=>x.remove());await compDiscSave(c,tm,p.id,null)})},
+onSubmit:async f=>{const v=Math.min(base,Math.max(0,num(f.amount)));await compDiscSave(c,tm,p.id,v>0?{amount:Math.round(v*100)/100,note:String(f.note||'').trim().slice(0,60)}:null)}})};
+async function compDiscSave(c,tm,pid,dc){const cc=byId(D.competitions,c.id)||c;const cur=compTeams(cc).find(x=>x.id===tm.id)||tm;const {_legacy,...tt}=cur;const disc={...(cur.disc||{})};
+if(dc)disc[pid]=dc;else delete disc[pid];await saveTeam(cc,{...tt,disc},dc?'Discount saved':'Discount removed');if(S.drawer)try{renderDrawer()}catch(e){}}
 ACT.compRemind=d=>{const c=byId(D.competitions,d.c);const tm=c&&compTeams(c).find(x=>x.id===d.t);const p=byId(D.players,d.p);if(!c||!tm||!p)return;
-const fee=teamFeeOf(tm),paid=teamPaid(c.id,tm.id,p.id),owes=Math.max(0,Math.round((fee-paid)*100)/100);const n=waNumber(p.parentPhone||'');
+const fee=teamDueOf(tm,p.id),paid=teamPaid(c.id,tm.id,p.id),owes=Math.max(0,Math.round((fee-paid)*100)/100);const n=waNumber(p.parentPhone||'');
 if(!n)return toast(`There’s no parent phone number on ${p.name}’s profile.`,true);
 const first=String(p.name).split(' ')[0];
 const msg=`Hello, this is ${cfg().short||'the academy'}. A reminder for ${first}’s contribution for ${c.name}${compTeams(c).length>1?' ('+teamLabel(tm)+')':''}: ${money(fee)} in total${paid>0?`, ${money(paid)} paid so far`:''}, ${money(owes)} left to pay. Thank you!`;
@@ -2028,7 +2049,7 @@ out.push('',`Total left to collect: ${money(sum(rows,r=>r.owes))}`);
 try{await navigator.clipboard.writeText(out.join('\n'));toast('List copied')}catch(e){toast('Couldn’t copy here.',true)}};
 function teamCard(c,t){
 const r=compRecord(c.id,t.id);const sq=(t.playerIds||[]).filter(id=>byId(D.players,id));const nx=upcomingMatches().find(m=>m.competitionId===c.id&&inTeam(m,t.id));
-const fee=num(t.fee);const paidN=fee?sq.filter(pid=>teamPaid(c.id,t.id,pid)>=fee).length:0;const co=(t.coachIds||[]).map(coachName);
+const fee=num(t.fee);const paidN=fee?sq.filter(pid=>teamPaid(c.id,t.id,pid)>=teamDueOf(t,pid)).length:0;const co=(t.coachIds||[]).map(coachName);
 return `<article class="panel cat"><div class="cat-h"><button class="cat-g" data-act="openTeam" data-c="${c.id}" data-t="${esc(t.id)}">${esc(teamLabel(t))}</button>${t.name&&t.name!==t.group?`<span class="tag">${esc(t.group)}</span>`:''}<span class="sp"></span>${t.placement?`<span class="pill solid plain">${esc(t.placement)}</span>`:''}</div>
 <div class="cat-b"><div class="rec"><span><b>${r.w}</b>Won</span><span><b>${r.d}</b>Drawn</span><span><b>${r.l}</b>Lost</span><span><b>${r.gf}:${r.ga}</b>Goals</span></div>
 <dl class="cat-kv"><div><dt>Squad</dt><dd>${sq.length?`${sq.length} player${sq.length>1?'s':''}`:'<span class="faint">No players yet</span>'}</dd></div><div><dt>Coaches</dt><dd>${co.length?esc(co.join(', ')):'<span class="faint">—</span>'}</dd></div>
@@ -2079,23 +2100,24 @@ const c=byId(D.competitions,d.id);if(!c)return null;const t=compTeams(c).find(x=
 const mg=isMgmt(),r=compRecord(c.id,t.id),fee=num(t.fee);
 const sq=(t.playerIds||[]).map(id=>byId(D.players,id)).filter(Boolean).sort(by(p=>p.name));
 const ms=D.matches.filter(m=>m.competitionId===c.id&&inTeam(m,t.id)).sort(by(m=>m.date+(m.time||'')));
-const coll=sum(sq,p=>Math.min(fee||Infinity,teamPaid(c.id,t.id,p.id)));
+const coll=sum(sq,p=>Math.min(fee?teamDueOf(t,p.id):Infinity,teamPaid(c.id,t.id,p.id)));const dueAll=sum(sq,p=>teamDueOf(t,p.id)),nDisc=sq.filter(p=>teamDiscOf(t,p.id)).length;
 const lastPay=pid=>D.compPayments.filter(y=>y.competitionId===c.id&&y.playerId===pid&&y.direction!=='out'&&compPayTid(c,y)===t.id).sort(by(y=>(y.date||'')+String(y.at||'').padStart(15,'0'),-1))[0];
 const idsOn=sq.filter(p=>p.idDoc).length;
-const rows=sq.map(p=>{const paid=teamPaid(c.id,t.id,p.id),owes=Math.max(0,fee-paid);const lp=paid?lastPay(p.id):null;
+const rows=sq.map(p=>{const due=fee?teamDueOf(t,p.id):0,dc=teamDiscOf(t,p.id),paid=teamPaid(c.id,t.id,p.id),owes=Math.max(0,due-paid);const lp=paid?lastPay(p.id):null;
 return `<div class="li sqr"><span class="av">${esc(initials(p.name))}</span><div class="grow"><div class="t">${esc(p.name)}</div><div class="s">${esc([p.group,p.number?'No. '+p.number:'',p.position,p.dob?'Born '+fmtDateY(p.dob):''].filter(Boolean).join(' · '))}</div></div>
-<div class="sq-acts">${!mg?'':fee?(owes>0?`<span class="pill bad">Owes ${money(owes)}</span>${mg?`<button class="btn sm" data-act="editCompPay" data-c="${c.id}" data-t="${esc(t.id)}" data-p="${p.id}" data-amt="${owes}">Pay</button>`:''}`:'<span class="pill ok">Paid</span>'):paid?`<span class="muted small">Paid ${money(paid)}</span>`:''}
+<div class="sq-acts">${mg&&fee?`<button class="btn sm ghost sq-disc${dc?' on':''}" data-act="compDisc" data-c="${c.id}" data-t="${esc(t.id)}" data-p="${p.id}" title="${dc?esc('Discount'+(dc.note?' · '+dc.note:'')):'Give a discount'}">${dc?(due<=0?'Free place':'−'+money(dc.amount)):'Discount'}</button>`:''}${!mg?'':fee?(due<=0?'<span class="pill ok">Nothing to pay</span>':owes>0?`<span class="pill bad">Owes ${money(owes)}</span>${mg?`<button class="btn sm" data-act="editCompPay" data-c="${c.id}" data-t="${esc(t.id)}" data-p="${p.id}" data-amt="${owes}">Pay</button>`:''}`:'<span class="pill ok">Paid</span>'):paid?`<span class="muted small">Paid ${money(paid)}</span>`:''}
 ${mg&&lp?`<button class="btn sm ghost" data-act="openInvoice" data-kind="comp" data-id="${lp.id}">Invoice</button>`:''}
 ${mg?(p.idDoc?`<button class="btn sm idb on" data-act="viewId" data-p="${p.id}" aria-label="View ID of ${esc(p.name)}">${ICON.idc}ID ✓</button>`:`<button class="btn sm ghost idb" data-act="addId" data-p="${p.id}" aria-label="Add ID of ${esc(p.name)}">${ICON.idc}Add ID</button>`):''}
 ${mg?`<button class="btn sm ghost" data-act="teamRemove" data-c="${c.id}" data-t="${esc(t.id)}" data-p="${p.id}" aria-label="Remove ${esc(p.name)} from the squad" title="Remove from squad">✕</button>`:''}</div></div>`}).join('');
 return {head:`<div class="eyebrow">${esc(c.kind||'Competition')} · ${esc(c.name)}</div><h2>${esc(teamLabel(t))}</h2><div class="s"><span><b>${sq.length}</b> player${sq.length===1?'':'s'}</span><span>${r.w}W ${r.d}D ${r.l}L</span><span>Goals ${r.gf}:${r.ga}</span>${t.placement?`<span class="pill solid plain">${esc(t.placement)}</span>`:''}</div>`,
-body:(!isStaffR(S.role)?'':panel({title:'Squad',count:sq.length,actions:mg?`<button class="btn sm primary" data-act="teamPick" data-c="${c.id}" data-t="${esc(t.id)}">${ICON.plus} Pick players</button>`:'',body:sq.length?`<div class="list">${rows}</div>`:empty('No players yet',`Pick the kids playing in ${esc(teamLabel(t))}. You can add players from any age group.`,mg?`<button class="btn primary" data-act="teamPick" data-c="${c.id}" data-t="${esc(t.id)}">${ICON.plus} Pick players</button>`:''),foot:sq.length?[fee&&mg?`Contribution ${money(fee)} per player · ${money(coll)} collected of ${money(fee*sq.length)}.`:'',mg?`IDs on file: ${idsOn} of ${sq.length}.`:''].filter(Boolean).join(' '):''}))+
+body:(!isStaffR(S.role)?'':panel({title:'Squad',count:sq.length,actions:mg?`<button class="btn sm primary" data-act="teamPick" data-c="${c.id}" data-t="${esc(t.id)}">${ICON.plus} Pick players</button>`:'',body:sq.length?`<div class="list">${rows}</div>`:empty('No players yet',`Pick the kids playing in ${esc(teamLabel(t))}. You can add players from any age group.`,mg?`<button class="btn primary" data-act="teamPick" data-c="${c.id}" data-t="${esc(t.id)}">${ICON.plus} Pick players</button>`:''),foot:sq.length?[fee&&mg?`Contribution ${money(fee)} per player${nDisc?` · ${nDisc} with a discount`:''} · ${money(coll)} collected of ${money(dueAll)}.`:'',mg?`IDs on file: ${idsOn} of ${sq.length}.`:''].filter(Boolean).join(' '):''}))+
 panel({title:'Matches',count:ms.length,actions:mg?`<button class="btn sm mv-btn" data-act="matchVoice" data-c="${c.id}" data-t="${esc(t.id)}">${MV_MIC} Say it</button><button class="btn sm" data-act="editMatch" data-c="${c.id}" data-t="${esc(t.id)}">${ICON.plus} Add match</button>`:'',body:ms.length?(sn=>ms.map(m=>fixtureRow(m,{click:mg,comp:false,cat:false,coaches:isStaffR(S.role)})+fxActs(m,sn)).join(''))(new Set()):`<div class="empty" style="padding:22px"><p>No matches for ${esc(teamLabel(t))} yet.</p></div>`})+
 panel({title:'Details',actions:mg?`<button class="btn sm" data-act="editTeam" data-c="${c.id}" data-t="${esc(t.id)}">${ICON.edit} Edit</button>`:'',tight:false,body:`<div class="kv"><div><span class="k">Age category</span><span class="v">${esc(t.group||'—')}</span></div>${teamAlso(t).length?`<div><span class="k">Also includes</span><span class="v">${esc(teamAlso(t).join(', '))} players</span></div>`:''}${isStaffR(S.role)?`<div><span class="k">Coaches</span><span class="v">${esc((t.coachIds||[]).map(coachName).join(', ')||'—')}</span></div>`:''}${mg?`<div><span class="k">Contribution per player</span><span class="v">${fee?money(fee):'—'}</span></div>`:''}<div><span class="k">Final result</span><span class="v">${esc(t.placement||'—')}</span></div></div>${t.notes?`<p style="margin:12px 0 0;white-space:pre-wrap;color:var(--fg-2)">${esc(t.notes)}</p>`:''}`})};
 }};
 
 async function saveTeams(c,teams,msg){
-const clean=teams.map(({_legacy,...t})=>({id:t.id,group:t.group||'',name:t.name||'',groups2:(t.groups2||[]).filter(g=>g&&g!==t.group),playerIds:t.playerIds||[],coachIds:t.coachIds||[],fee:t.fee==null||t.fee===''?null:num(t.fee),placement:t.placement||'',notes:t.notes||''}));
+const clean=teams.map(({_legacy,...t})=>({id:t.id,group:t.group||'',name:t.name||'',groups2:(t.groups2||[]).filter(g=>g&&g!==t.group),playerIds:t.playerIds||[],coachIds:t.coachIds||[],fee:t.fee==null||t.fee===''?null:num(t.fee),placement:t.placement||'',notes:t.notes||'',
+disc:Object.fromEntries(Object.entries(t.disc||{}).filter(([k,v])=>k&&v&&num(v.amount)>0).map(([k,v])=>[k,{amount:Math.round(num(v.amount)*100)/100,note:String(v.note||'').slice(0,60)}]))}));
 await W(()=>Store.update('competitions/'+c.id,{teams:clean,group:clean[0]?clean[0].group:'',updatedAt:Date.now()}),msg);
 }
 async function saveTeam(c,t,msg){const ts=compTeams(byId(D.competitions,c.id)||c);const i=ts.findIndex(x=>x.id===t.id);await saveTeams(c,i<0?[...ts,t]:ts.map(x=>x.id===t.id?t:x),msg)}
@@ -3086,18 +3108,19 @@ const x=byId(D.compPayments,id);if(!x)return null;
 const comp=byId(D.competitions,x.competitionId)||{name:'Competition'};
 const p=x.playerId?(byId(D.players,x.playerId)||{name:playerName(x.playerId)}):null;
 const t=p?compPayTeam(comp,x):(compTeams(comp).find(tt=>tt.id===x.teamId)||null);const tid=t?t.id:'';
-const fee=t&&p?teamFeeOf(t):0;
+const base=t&&p?teamFeeOf(t):0,dc=t&&p?teamDiscOf(t,x.playerId):null,fee=base>0?teamDueOf(t,x.playerId):0;
 const same=p?D.compPayments.filter(y=>y.competitionId===x.competitionId&&y.direction!=='out'&&y.playerId===x.playerId&&compPayTid(comp,y)===tid).sort(by(y=>(y.date||'')+String(y.at||'').padStart(15,'0'))):[x];
 const upTo=same.slice(0,Math.max(1,same.findIndex(y=>y.id===x.id)+1));
 const paid=sum(upTo,y=>y.amount);const total=Math.max(fee>0?fee:0,paid);
 const dn=INV_DONE.get('compPayments/'+id)||{};
 return {kind,id,no:x.invoiceNo||dn.no||null,issued:x.invoiceDate||dn.date||x.date||today(),
 billName:p?`Parent of ${p.name}`:(x.label||'Customer'),billLines:p?[t?teamLabel(t):p.group?`Group ${p.group}`:'',p.parentPhone||''].filter(Boolean):[],phone:p?p.parentPhone||'':'',child:p?p.name:'',
-lines:[{desc:`${comp.name}${t?' · '+teamLabel(t):''}`,sub:[x.label||'Competition contribution',p?p.name:''].filter(Boolean).join(' · '),qty:1,unit:total,amount:total}],
+lines:dc&&total===fee?[{desc:`${comp.name}${t?' · '+teamLabel(t):''}`,sub:[x.label||'Competition contribution',p?p.name:''].filter(Boolean).join(' · '),qty:1,unit:base,amount:base},{desc:`Discount${dc.note?' · '+dc.note:''}`,sub:fee<=0?'Free place':'',qty:1,unit:-dc.amount,amount:-dc.amount}]
+:[{desc:`${comp.name}${t?' · '+teamLabel(t):''}`,sub:[x.label||'Competition contribution',p?p.name:''].filter(Boolean).join(' · '),qty:1,unit:total,amount:total}],
 payments:upTo.map(y=>({date:y.date,method:y.method||'Cash',amount:num(y.amount)})),total,paid,balance:Math.max(0,total-paid),note:x.note||'',
-warn:!p?'':!t?'This payment isn’t linked to a category, and the player isn’t in any squad of this competition, so the invoice can’t show what is left to pay. Edit the payment and pick the category, or add the player to the squad.':fee>0?'':`${teamLabel(t)} has no contribution amount yet, so the invoice can’t show what is left to pay. Set it in the category’s Details.`,
-open:!!(p&&!(fee>0)),
-fix:!p?null:!t?{kind:'cat',c:comp.id||x.competitionId,pay:x.id,pid:x.playerId}:fee>0?null:{kind:'fee',c:comp.id||x.competitionId,t:t.id},
+warn:!p?'':!t?'This payment isn’t linked to a category, and the player isn’t in any squad of this competition, so the invoice can’t show what is left to pay. Edit the payment and pick the category, or add the player to the squad.':base>0?'':`${teamLabel(t)} has no contribution amount yet, so the invoice can’t show what is left to pay. Set it in the category’s Details.`,
+open:!!(p&&!(base>0)),
+fix:!p?null:!t?{kind:'cat',c:comp.id||x.competitionId,pay:x.id,pid:x.playerId}:base>0?null:{kind:'fee',c:comp.id||x.competitionId,t:t.id},
 title:`${c.short} invoice · ${p?p.name:(x.label||'')} · ${comp.name}`};
 }
 const o=byId(D.apparelOrders,id);if(!o)return null;
@@ -3505,7 +3528,7 @@ T.push(bkTable('Competition money','Entry fees, travel, player contributions and
 {h:'Description',f:'label'},{h:'Player',f:x=>pn(x.playerId),k:['playerId']},{h:AM,f:'amount',t:'money'},{h:'Method',f:'method'}]));
 
 const csq=[];byKey(A.competitions,c=>c.start||'').forEach(c=>compTeams(c).forEach(t=>{const fee=t.fee==null||t.fee===''?null:num(t.fee);(t.playerIds||[]).forEach(pid=>{const paid=sum(A.compPayments.filter(x=>x.competitionId===c.id&&x.playerId===pid&&x.direction!=='out'&&compPayTid(c,x)===t.id),x=>x.amount);
-csq.push([c.name||'',teamLabel(t),pn(pid),pg(pid),(t.coachIds||[]).map(cn).join(', '),fee==null?'':fee,paid,fee==null?'':Math.max(0,fee-paid),t.placement||''])})}));
+csq.push([c.name||'',teamLabel(t),pn(pid),pg(pid),(t.coachIds||[]).map(cn).join(', '),fee==null?'':teamDueOf(t,pid),paid,fee==null?'':Math.max(0,teamDueOf(t,pid)-paid),t.placement||''])})}));
 T.push(bkPlain('Competition squads','Who plays in each age category of each competition, and their contributions',['Competition','Category','Player','Player group','Coaches',`Contribution (${cur})`,`Paid (${cur})`,`Owes (${cur})`,'Category result'],['','','','','','money','money','money',''],csq));
 T.push(bkTable('Kit items','Apparel and kit for sale',byKey(A.apparelItems,x=>x.name||''),[
 {h:'Name',f:'name'},{h:'Category',f:'category'},{h:`Price (${cur})`,f:'price',t:'money'},{h:`Your cost (${cur})`,f:'cost',t:'money'},{h:'Sizes',f:'sizes'},{h:'Picture',f:x=>x.thumb?'Yes':''}]));
@@ -4740,7 +4763,7 @@ const co=(t.coachIds||[]).map(coachName).filter(Boolean);
 W.text(W.fit([co.length?'Coaches: '+co.join(', '):'',o.money&&fee(t)?`Contribution ${money(fee(t))} per player`:''].filter(Boolean).join('   ·   ')||' ',`500 19px ${CP_F.b}`,W.R-CP_M),CP_M,W.y+34,`500 19px ${CP_F.b}`,CP_C.MUTED);W.y+=62;
 if(o.squads){
 if(sq.length){const cols=[{h:'#',w:4,v:p=>String(sq.indexOf(p)+1)},{h:'PLAYER',w:30,b:true,v:p=>p.name},{h:'BORN',w:14,v:p=>p.dob?fmtDateY(p.dob):'—'},{h:'GROUP',w:8,v:p=>p.group||''},{h:'NO.',w:6,a:'center',v:p=>p.number||'—'},{h:'POSITION',w:13,v:p=>p.position||''},{h:'ID',w:6,a:'center',v:p=>p.idDoc?'✓':'—',tone:p=>p.idDoc?CP_C.OK:CP_C.MUTED}];
-if(o.money&&fee(t))cols.push({h:'PAID',w:9,a:'right',v:p=>money(teamPaid(c.id,t.id,p.id))},{h:'OWES',w:9,a:'right',v:p=>{const x=Math.max(0,fee(t)-teamPaid(c.id,t.id,p.id));return x?money(x):'—'},tone:p=>fee(t)-teamPaid(c.id,t.id,p.id)>0?CP_C.BAD:null});
+if(o.money&&fee(t))cols.push({h:'PAID',w:9,a:'right',v:p=>money(teamPaid(c.id,t.id,p.id))},{h:'OWES',w:9,a:'right',v:p=>{const x=Math.max(0,teamDueOf(t,p.id)-teamPaid(c.id,t.id,p.id));return x?money(x):'—'},tone:p=>teamDueOf(t,p.id)-teamPaid(c.id,t.id,p.id)>0?CP_C.BAD:null});
 W.table(cols,sq)}else W.note('No players in this squad yet.');
 }
 if(o.matches){
@@ -8043,7 +8066,7 @@ S.authSeen=1;
 /* new versions: GitHub Pages lets phones keep the old page for up to 10 minutes after an upload.
 The app looks for a newer copy when it opens (and reloads once by itself) and each time it comes
 back on screen (reloads if no window is open, otherwise offers a Refresh button). */
-const BUILD_ID='1797614547';
+const BUILD_ID='1797615082';
 let updBusy=0,updOffered=0;
 async function checkUpdate(opening){
 if(updBusy||updOffered||!/^https?:$/.test(location.protocol)||/__BUILD/.test(BUILD_ID))return;updBusy=1;
