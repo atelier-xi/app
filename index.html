@@ -48,6 +48,8 @@ img{max-width:100%}
 .ko-card.picked,tr.picked td{background:var(--paper-2)}.ko-card.picked{box-shadow:inset 4px 0 0 var(--fg)}tr.picked td:first-child{box-shadow:inset 4px 0 0 var(--fg)}
 @media (max-width:920px){.kit-selbar{top:calc(66px + env(safe-area-inset-top,0px))}}
 /* say the match */.mv-rec{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;background:var(--paper-2)}.mv-mic{flex:none;width:60px;height:60px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--btn-bg);color:var(--btn-fg);cursor:pointer;box-shadow:0 8px 18px -10px rgba(0,0,0,.45)}.mv-mic svg{width:26px;height:26px}.mv-mic.on{background:#D64545;color:#fff;animation:mvPulse 1.2s ease-in-out infinite}@keyframes mvPulse{0%,100%{box-shadow:0 0 0 0 rgba(214,69,69,.45)}50%{box-shadow:0 0 0 12px rgba(214,69,69,0)}}@media (prefers-reduced-motion:reduce){.mv-mic.on{animation:none}}.mv-btn svg{width:16px;height:16px}.mv-heard h4{display:flex;align-items:center;gap:6px;margin:0 0 6px}.mv-heard h4 svg{width:16px;height:16px}.mv-heard p{margin:4px 0}.mv-q{font-style:italic}
+/* invoice: fix it right here */.inv-fix{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:10px}.inv-fix-l{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;flex:1 1 200px}.inv-fix .check{flex:1 1 100%}/* unpaid contributions */.cu-list{display:flex;flex-direction:column}.cu-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;align-items:center;gap:10px 14px;padding:12px 16px;border-top:1px solid var(--line-2)}.cu-row:first-child{border-top:0}.cu-who{display:flex;align-items:center;gap:10px;min-width:0}.cu-nm{display:flex;flex-direction:column;min-width:0}.cu-nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cu-amt{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.cu-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.cu-acts .btn svg{width:14px;height:14px}.cu-tot{font:italic 800 18px/1 var(--f-display);color:var(--bad,#C0392B)}.cu-nofee{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}@media (max-width:760px){.cu-row{grid-template-columns:minmax(0,1fr) auto;padding:12px}.cu-acts{grid-column:1/-1;justify-content:flex-start}}
+.cu-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}.cu-sum>div{background:var(--paper);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;box-shadow:var(--card-sh)}.cu-sum b{font:italic 800 28px/1 var(--f-display);color:var(--fg)}.cu-sum b.cu-bad{color:var(--bad,#C0392B)}.cu-sum span{font-size:12px;color:var(--muted);line-height:1.3}@media (max-width:420px){.cu-sum b{font-size:22px}.cu-sum>div{padding:10px}}
 </style>
 </head>
 <body>
@@ -1054,10 +1056,30 @@ Object.assign(TR,{
 'Notifications are blocked. You can allow them later in your phone’s settings.':['Les notifications sont bloquées. Vous pourrez les autoriser plus tard dans les réglages du téléphone.','الإشعارات محظورة. يمكنك السماح بها لاحقًا من إعدادات هاتفك.'],
 'Notifications are blocked for this app. Allow them in your phone’s settings.':['Les notifications sont bloquées pour cette app. Autorisez-les dans les réglages du téléphone.','الإشعارات محظورة لهذا التطبيق. اسمح بها من إعدادات هاتفك.'],
 'This browser can’t show notifications. Try Chrome or Safari.':['Ce navigateur ne peut pas afficher de notifications. Essayez Chrome ou Safari.','هذا المتصفح لا يعرض الإشعارات. جرّب Chrome أو Safari.'],
+'Turn notifications back on':['Réactiver les notifications','إعادة تفعيل الإشعارات'],
+'Notifications were blocked on this phone, so the app can’t ask again. Turn them back on in the phone’s settings:':['Les notifications ont été bloquées sur ce téléphone, l’app ne peut donc plus les demander. Réactivez-les dans les réglages du téléphone :','تم حظر الإشعارات على هذا الهاتف، لذلك لا يستطيع التطبيق طلبها مجددًا. أعد تفعيلها من إعدادات الهاتف:'],
+'Notifications were blocked in this browser, so the app can’t ask again. Turn them back on in the browser:':['Les notifications ont été bloquées dans ce navigateur, l’app ne peut donc plus les demander. Réactivez-les dans le navigateur :','تم حظر الإشعارات في هذا المتصفح، لذلك لا يستطيع التطبيق طلبها مجددًا. أعد تفعيلها من المتصفح:'],
+'Open your iPhone’s Settings app.':['Ouvrez l’app Réglages de votre iPhone.','افتح تطبيق الإعدادات في الآيفون.'],
+'Tap Notifications, then Atelier XI.':['Touchez Notifications, puis Atelier XI.','اضغط الإشعارات، ثم Atelier XI.'],
+'Turn on Allow Notifications.':['Activez « Autoriser les notifications ».','فعّل «السماح بالإشعارات».'],
+'Come back to Atelier XI and tap Turn on notifications.':['Revenez sur Atelier XI et touchez « Activer les notifications ».','عد إلى Atelier XI واضغط «تفعيل الإشعارات».'],
+'If Atelier XI isn’t in the list, remove it from your Home Screen, add it again from Safari, open it and tap Allow.':['Si Atelier XI n’est pas dans la liste, retirez-le de l’écran d’accueil, ajoutez-le de nouveau depuis Safari, ouvrez-le et touchez Autoriser.','إن لم يكن Atelier XI في القائمة، احذفه من الشاشة الرئيسية، ثم أضفه مجددًا من Safari، وافتحه واضغط «سماح».'],
+'Press and hold the Atelier XI icon on your Home Screen, then tap App info.':['Appuyez longuement sur l’icône Atelier XI de l’écran d’accueil, puis touchez Infos sur l’appli.','اضغط مطولًا على أيقونة Atelier XI في الشاشة الرئيسية، ثم اضغط «معلومات التطبيق».'],
+'Tap Notifications and turn them on.':['Touchez Notifications et activez-les.','اضغط الإشعارات وفعّلها.'],
+'Already on there? In Chrome, tap ⋮ → Settings → Site settings → Notifications, and allow {site}.':['Déjà activées ? Dans Chrome, touchez ⋮ → Paramètres → Paramètres des sites → Notifications, et autorisez {site}.','مفعّلة أصلًا؟ في Chrome اضغط ⋮ ← الإعدادات ← إعدادات المواقع ← الإشعارات، واسمح لـ {site}.'],
+'Tap the icon to the left of the address bar, then Permissions.':['Touchez l’icône à gauche de la barre d’adresse, puis Autorisations.','اضغط الأيقونة بجانب شريط العنوان، ثم «الأذونات».'],
+'Turn on Notifications.':['Activez les notifications.','فعّل الإشعارات.'],
+'Click the icon to the left of the address bar.':['Cliquez sur l’icône à gauche de la barre d’adresse.','انقر الأيقونة بجانب شريط العنوان.'],
+'Set Notifications to Allow.':['Réglez Notifications sur Autoriser.','اضبط الإشعارات على «السماح».'],
+'Come back to Atelier XI and click Turn on notifications.':['Revenez sur Atelier XI et cliquez sur « Activer les notifications ».','عد إلى Atelier XI وانقر «تفعيل الإشعارات».'],
+'The academy’s reminders and updates come to this phone.':['Les rappels et nouvelles de l’académie arrivent sur ce téléphone.','تصل تذكيرات الأكاديمية وأخبارها إلى هذا الهاتف.'],
+'Turned on':['Activées','مفعّلة'],
+'Turned off':['Désactivées','متوقفة'],
+'Blocked':['Bloquées','محظورة'],
 'Tell the coach early so the team can be planned.':['Prévenez le coach tôt pour qu’il puisse préparer l’équipe.','أخبر المدرب مبكرًا ليتمكن من تحضير الفريق.'],
 'Who’s coming':['Qui vient','من سيحضر'],
 'Parents’ answers':['Réponses des parents','ردود الأهل'],
-'No reply yet':['Pas encore de réponse','لا رد بعد'],'Change date':['Changer la date','تغيير التاريخ'],'Change the date':['Changer la date','تغيير التاريخ'],'Move plan':['Déplacer le plan','نقل الخطة'],'New date':['Nouvelle date','التاريخ الجديد'],'Any day, this month or the next ones. A plan for another month opens in that month.':['N’importe quel jour, ce mois-ci ou les suivants. Un plan pour un autre mois s’ouvre dans ce mois.','أي يوم، هذا الشهر أو الأشهر التالية. خطة شهر آخر تُفتح في ذلك الشهر.'],'Pay, session by session':['Paie, séance par séance','الأجر، حصة بحصة'],'Coach’s own rate':['Tarif du coach','أجر المدرب الخاص'],'Match · coach’s own rate':['Match · tarif du coach','مباراة · أجر المدرب الخاص'],'Check before sending':['À vérifier avant l’envoi','تحقّق قبل الإرسال'],'Match details':['Détails du match','تفاصيل المباراة'],'Edit match':['Modifier le match','تعديل المباراة'],'Home or away':['Domicile ou extérieur','على أرضنا أو خارجها'],'Show on the field map →':['Voir sur le plan des terrains →','أظهر على خريطة الملاعب ←'],'Scorers & notes':['Buteurs et notes','الهدّافون والملاحظات'],'Notes':['Notes','ملاحظات'],'Date':['Date','التاريخ'],'Round':['Tour','الجولة'],'Open in Maps':['Ouvrir dans Plans','افتح في الخرائط'],'Tap a match to update it: time, venue, field, coaches or the score.':['Touchez un match pour le modifier : heure, lieu, terrain, coachs ou score.','اضغط على مباراة لتعديلها: الوقت والمكان والملعب والمدربين أو النتيجة.'],'At home':['À domicile','على أرضنا'],'Latest results':['Derniers résultats','آخر النتائج'],'Fixtures & results':['Matchs et résultats','المباريات والنتائج'],'Categories':['Catégories','الفئات'],
+'No reply yet':['Pas encore de réponse','لا رد بعد'],'Change date':['Changer la date','تغيير التاريخ'],'Change the date':['Changer la date','تغيير التاريخ'],'Move plan':['Déplacer le plan','نقل الخطة'],'New date':['Nouvelle date','التاريخ الجديد'],'Any day, this month or the next ones. A plan for another month opens in that month.':['N’importe quel jour, ce mois-ci ou les suivants. Un plan pour un autre mois s’ouvre dans ce mois.','أي يوم، هذا الشهر أو الأشهر التالية. خطة شهر آخر تُفتح في ذلك الشهر.'],'Pay, session by session':['Paie, séance par séance','الأجر، حصة بحصة'],'Coach’s own rate':['Tarif du coach','أجر المدرب الخاص'],'Match · coach’s own rate':['Match · tarif du coach','مباراة · أجر المدرب الخاص'],'Check before sending':['À vérifier avant l’envoi','تحقّق قبل الإرسال'],'Paid in full':['Payé en totalité','مدفوع بالكامل'],'Match details':['Détails du match','تفاصيل المباراة'],'Edit match':['Modifier le match','تعديل المباراة'],'Home or away':['Domicile ou extérieur','على أرضنا أو خارجها'],'Show on the field map →':['Voir sur le plan des terrains →','أظهر على خريطة الملاعب ←'],'Scorers & notes':['Buteurs et notes','الهدّافون والملاحظات'],'Notes':['Notes','ملاحظات'],'Date':['Date','التاريخ'],'Round':['Tour','الجولة'],'Open in Maps':['Ouvrir dans Plans','افتح في الخرائط'],'Tap a match to update it: time, venue, field, coaches or the score.':['Touchez un match pour le modifier : heure, lieu, terrain, coachs ou score.','اضغط على مباراة لتعديلها: الوقت والمكان والملعب والمدربين أو النتيجة.'],'At home':['À domicile','على أرضنا'],'Latest results':['Derniers résultats','آخر النتائج'],'Fixtures & results':['Matchs et résultats','المباريات والنتائج'],'Categories':['Catégories','الفئات'],
 'Tap an upcoming match for its match-day picture, or a result for its full-time graphic.':['Touchez un match à venir pour son visuel du jour de match, ou un résultat pour son visuel de fin de match.','اضغط على مباراة قادمة لصورة يوم المباراة، أو على نتيجة لصورة نهاية المباراة.'],
 'Match-day picture':['Visuel du jour de match','صورة يوم المباراة'],'Full-time graphic':['Visuel de fin de match','صورة نهاية المباراة'],'Matches with a result':['Matchs avec un résultat','مباريات لها نتيجة'],
 '← All competitions':['← Toutes les compétitions','→ كل المسابقات'],'Home team':['Domicile','الفريق المضيف'],'Away':['Extérieur','خارج الأرض'],'Kick-off':['Coup d’envoi','صافرة البداية'],'Venue':['Lieu','المكان'],
@@ -1955,12 +1977,14 @@ finally{URL.revokeObjectURL(url)}
 const compLogo=(c,cls='')=>c&&c.logo?`<span class="clogo ${cls}"><img src="${c.logo}" alt=""></span>`:'';
 PAGE_RENDER.competitions=()=>{
 if(S.ui.compId&&byId(D.competitions,S.ui.compId))return compDetail(byId(D.competitions,S.ui.compId));
+const unAll=isMgmt()?compUnpaid(''):null;const tv=unAll?tabs('compsView',[['list','Competitions',D.competitions.length],['unpaid','Unpaid',unAll.rows.length]],'list'):{cur:'list',html:''};
+if(tv.cur==='unpaid')return titleBlock({sec:'Competition · Competitions',title:'Competitions',cells:[['Running',D.competitions.filter(c=>compState(c)==='ongoing').length]]})+tv.html+compUnpaidView('',unAll);
 const f=S.ui.cst||'all';
 const list=D.competitions.filter(c=>f==='all'||compState(c)===f).sort(by(c=>({ongoing:0,upcoming:1,finished:2}[compState(c)])+(c.start||'')));
 const m=S.month;const inM=sum(D.compPayments.filter(x=>monthOf(x.date)===m&&x.direction!=='out'),x=>x.amount),outM=sum(D.compPayments.filter(x=>monthOf(x.date)===m&&x.direction==='out'),x=>x.amount);
 const allRec=D.competitions.map(c=>compRecord(c.id));
 const inAll=sum(D.compPayments.filter(x=>x.direction!=='out'),x=>x.amount),outAll=sum(D.compPayments.filter(x=>x.direction==='out'),x=>x.amount);
-return titleBlock({sec:'Competition · Competitions',title:'Competitions',cells:[['Running',D.competitions.filter(c=>compState(c)==='ongoing').length]]})+
+return titleBlock({sec:'Competition · Competitions',title:'Competitions',cells:[['Running',D.competitions.filter(c=>compState(c)==='ongoing').length]]})+tv.html+
 `<div class="kpis">${kpi('Played',sum(allRec,r=>r.p),'Matches with a result')}${kpi('Record',`${sum(allRec,r=>r.w)}<small>${tWDL('W')}</small> ${sum(allRec,r=>r.d)}<small>${tWDL('D')}</small> ${sum(allRec,r=>r.l)}<small>${tWDL('L')}</small>`,`Goals ${sum(allRec,r=>r.gf)}–${sum(allRec,r=>r.ga)}`)}${isMgmt()?`${kpi('Money in · all competitions',money(inAll),`${money(inM)} in ${fmtMonthName(m)}`)}${kpi('Money out · all competitions',money(outAll),`${money(outM)} in ${fmtMonthName(m)} · net ${money(inAll-outAll)}`)}`:''}</div>
 <div class="toolbar">${chips('cst',[['all','All'],['ongoing','Ongoing'],['upcoming','Upcoming'],['finished','Finished']],'all','Status')}<div class="row"><button class="btn" data-act="compPdf">${ICON.pdf} PDF</button>${isMgmt()?`<button class="btn" data-act="go" data-r="matches">Parent view</button><button class="btn primary" data-act="editComp">${ICON.plus} New competition</button>`:''}</div></div>
 ${list.length?`<div class="comps">${list.map(c=>{const r=compRecord(c.id);const st=compState(c);const net=sum(D.compPayments.filter(x=>x.competitionId===c.id),x=>x.direction==='out'?-num(x.amount):num(x.amount));const nx=upcomingMatches().find(x=>x.competitionId===c.id);const ts=compTeams(c);const pl=compPlacements(c);
@@ -1969,6 +1993,39 @@ return `<button class="comp" data-act="openComp" data-id="${c.id}"><div class="b
 <div class="rec"><span><b>${r.w}</b>Won</span><span><b>${r.d}</b>Drawn</span><span><b>${r.l}</b>Lost</span><span><b>${r.gf}:${r.ga}</b>Goals</span></div>
 <div class="between small"><span class="muted">${pl?`Result · <b style="color:var(--fg)">${esc(pl)}</b>`:nx?`Next · ${esc(fmtDate(nx.date))} · ${esc(matchLabel(nx))} vs ${esc(nx.opponent)}`:''}</span><span class="mono ${net<0?'':'muted'}">${net&&isMgmt()?money(net):''}</span></div></button>`}).join('')}</div>`:`<div class="panel">${empty('No competitions',D.competitions.length?'Nothing matches this filter.':'Add a league or tournament, then split it into age categories. Each category gets its own squad, matches and result. Parents follow fixtures in the Match centre.',D.competitions.length||!isMgmt()?'':`<button class="btn primary" data-act="editComp">${ICON.plus} New competition</button>`)}</div>`}`;
 };
+/* ---------- Unpaid: players in a squad who haven't paid the category's contribution ---------- */
+function compUnpaid(cid){const rows=[],nofee=[];const ord={ongoing:0,upcoming:1,finished:2};
+D.competitions.filter(c=>!cid||c.id===cid).sort(by(c=>(ord[compState(c)]??3)+(c.start||'')+c.name)).forEach(c=>compTeams(c).forEach(tm=>{
+const sq=(tm.playerIds||[]).filter(id=>byId(D.players,id));if(!sq.length)return;const fee=teamFeeOf(tm);
+if(!(fee>0)){nofee.push({c,t:tm,n:sq.length});return}
+sq.forEach(pid=>{const paid=teamPaid(c.id,tm.id,pid),owes=Math.round((fee-paid)*100)/100;if(owes>0.004)rows.push({c,t:tm,p:byId(D.players,pid),fee,paid,owes})})}));
+rows.sort(by(r=>String((ord[compState(r.c)]??3))+(r.c.start||'')+r.c.name+'|'+teamLabel(r.t)+'|'+r.p.name));return {rows,nofee}}
+const compLastPay=(c,tid,pid)=>D.compPayments.filter(y=>y.competitionId===c.id&&y.playerId===pid&&y.direction!=='out'&&compPayTid(c,y)===tid).sort(by(y=>(y.date||'')+String(y.at||'').padStart(15,'0'))).pop();
+function compUnpaidRow(r,showComp){const lp=compLastPay(r.c,r.t.id,r.p.id);const multi=compTeams(r.c).length>1;
+return `<div class="cu-row"><div class="cu-who">${avatar(r.p)}<div class="cu-nm"><b>${esc(r.p.name)}</b><span class="muted small">${esc([showComp?r.c.name:'',multi||showComp?teamLabel(r.t):'',r.p.status==='inactive'?'Left the academy':''].filter(Boolean).join(' · '))}</span></div></div>
+<div class="cu-amt"><span class="pill bad">Owes ${money(r.owes)}</span><span class="muted small">${r.paid>0?`Paid ${money(r.paid)} of ${money(r.fee)}`:`${money(r.fee)} · nothing paid yet`}</span></div>
+<div class="cu-acts"><button class="btn sm primary" data-act="editCompPay" data-c="${esc(r.c.id)}" data-t="${esc(r.t.id)}" data-p="${esc(r.p.id)}" data-amt="${r.owes}">Pay</button><button class="btn sm wa-btn" data-act="compRemind" data-c="${esc(r.c.id)}" data-t="${esc(r.t.id)}" data-p="${esc(r.p.id)}">${ICON.wa} Remind</button>${lp?`<button class="btn sm ghost" data-act="openInvoice" data-kind="comp" data-id="${esc(lp.id)}">Invoice</button>`:''}</div></div>`}
+function compUnpaidView(cid,un,cf){un=un||compUnpaid(cid);const rows=un.rows.filter(r=>!cf||r.t.id===cf),nofee=un.nofee.filter(x=>!cf||x.t.id===cf);
+const tot=sum(rows,r=>r.owes),part=rows.filter(r=>r.paid>0).length;
+const groups=[];rows.forEach(r=>{const k=cid?r.t.id:r.c.id;let g=groups.find(x=>x.k===k);if(!g){g={k,c:r.c,t:r.t,rows:[]};groups.push(g)}g.rows.push(r)});
+const multiCat=cid&&groups.length>1;
+const full=sum((cid?[byId(D.competitions,cid)]:D.competitions).filter(Boolean),c=>sum(compTeams(c).filter(tm=>(!cf||tm.id===cf)&&teamFeeOf(tm)>0),tm=>(tm.playerIds||[]).filter(id=>byId(D.players,id)&&teamPaid(c.id,tm.id,id)>=teamFeeOf(tm)).length));
+return `<div class="cu-sum"><div><b>${rows.length}</b><span>player${rows.length===1?' owes':'s owe'}</span></div><div><b class="cu-bad">${money(tot)}</b><span>left to collect${part?` · ${part} paid part`:''}</span></div><div><b>${full}</b><span>fully paid</span></div></div>
+${nofee.length?`<div class="callout"><h4>${nofee.length===1?'One category has':nofee.length+' categories have'} no contribution amount</h4><p>Their players aren’t checked. Set what each player pays:</p><div class="cu-nofee">${nofee.map(x=>`<button class="btn sm" data-act="editTeam" data-c="${esc(x.c.id)}" data-t="${esc(x.t.id)}">${esc(cid?teamLabel(x.t):x.c.name+' · '+teamLabel(x.t))} · ${x.n} player${x.n===1?'':'s'}</button>`).join('')}</div></div>`:''}
+${rows.length?groups.map(g=>panel({title:cid?(multiCat?teamLabel(g.t):'Still to pay'):g.c.name,count:g.rows.length,actions:`<span class="cu-tot">${money(sum(g.rows,r=>r.owes))}</span>${!cid?`<button class="btn sm ghost" data-act="openComp" data-id="${esc(g.c.id)}">Open</button>`:''}`,body:`<div class="cu-list">${g.rows.map(r=>compUnpaidRow(r,false)).join('')}</div>`})).join('')+
+`<div class="row" style="justify-content:flex-end"><button class="btn" data-act="compUnpaidCopy" data-c="${esc(cid||'')}" data-t="${esc(cf||'')}">Copy the list</button></div>`
+:`<div class="panel">${empty('Everyone has paid',nofee.length?'Everyone in the categories with a contribution amount has paid.':'Nobody in a squad owes a contribution.')}</div>`}`}
+ACT.compRemind=d=>{const c=byId(D.competitions,d.c);const tm=c&&compTeams(c).find(x=>x.id===d.t);const p=byId(D.players,d.p);if(!c||!tm||!p)return;
+const fee=teamFeeOf(tm),paid=teamPaid(c.id,tm.id,p.id),owes=Math.max(0,Math.round((fee-paid)*100)/100);const n=waNumber(p.parentPhone||'');
+if(!n)return toast(`There’s no parent phone number on ${p.name}’s profile.`,true);
+const first=String(p.name).split(' ')[0];
+const msg=`Hello, this is ${cfg().short||'the academy'}. A reminder for ${first}’s contribution for ${c.name}${compTeams(c).length>1?' ('+teamLabel(tm)+')':''}: ${money(fee)} in total${paid>0?`, ${money(paid)} paid so far`:''}, ${money(owes)} left to pay. Thank you!`;
+waOpen(waChatUrl(n,msg))};
+ACT.compUnpaidCopy=async d=>{const un=compUnpaid(d.c||'');const rows=un.rows.filter(r=>!d.t||r.t.id===d.t);if(!rows.length)return toast('Nobody owes anything.');
+const out=[];let last='';rows.forEach(r=>{const h=r.c.name+(compTeams(r.c).length>1?' · '+teamLabel(r.t):'');if(h!==last){if(out.length)out.push('');out.push(h);last=h}
+out.push(`• ${r.p.name}: owes ${money(r.owes)}${r.paid>0?` (paid ${money(r.paid)} of ${money(r.fee)})`:''}`)});
+out.push('',`Total left to collect: ${money(sum(rows,r=>r.owes))}`);
+try{await navigator.clipboard.writeText(out.join('\n'));toast('List copied')}catch(e){toast('Couldn’t copy here.',true)}};
 function teamCard(c,t){
 const r=compRecord(c.id,t.id);const sq=(t.playerIds||[]).filter(id=>byId(D.players,id));const nx=upcomingMatches().find(m=>m.competitionId===c.id&&inTeam(m,t.id));
 const fee=num(t.fee);const paidN=fee?sq.filter(pid=>teamPaid(c.id,t.id,pid)>=fee).length:0;const co=(t.coachIds||[]).map(coachName);
@@ -1981,7 +2038,7 @@ return `<article class="panel cat"><div class="cat-h"><button class="cat-g" data
 function compDetail(c){
 const ts=compTeams(c);const all=D.matches.filter(m=>m.competitionId===c.id);
 const mgc=isMgmt(); // coaches see the competition, not its money or edit buttons
-const t=tabs('cdTab',[['cats','Categories',ts.length],['fixtures','Fixtures & results',all.length],...(mgc?[['payments','Payments']]:[]),['info','Details']],'cats');if(!mgc&&t.cur==='payments')t.cur='cats';
+const t=tabs('cdTab',[['cats','Categories',ts.length],['fixtures','Fixtures & results',all.length],...(mgc?[['payments','Payments'],['unpaid','Unpaid',compUnpaid(c.id).rows.length]]:[]),['info','Details']],'cats');if(!mgc&&(t.cur==='payments'||t.cur==='unpaid'))t.cur='cats';
 const cf=ts.some(x=>x.id===S.ui.cf)?S.ui.cf:'';const cft=ts.find(x=>x.id===cf);
 const catChips=ts.length>1?pickSel('cf',[['','All categories'],...ts.map(x=>[x.id,teamLabel(x)])],'','Category'):'';
 const r=compRecord(c.id);let body='';
@@ -1997,6 +2054,8 @@ const up=ms.filter(m=>m.status!=='ft'),done=ms.filter(m=>m.status==='ft').revers
 body=`<div class="toolbar"><div class="row" style="flex:1">${catChips||'<span class="muted small">Parents see these in the Match centre as soon as you save.</span>'}</div>${mgc?`<button class="btn mv-btn" data-act="matchVoice" data-c="${c.id}" ${cf?`data-t="${esc(cf)}"`:''}>${MV_MIC} Say it</button><button class="btn primary" data-act="editMatch" data-c="${c.id}" ${cf?`data-t="${esc(cf)}"`:''}>${ICON.plus} Add match${cft?' · '+esc(teamLabel(cft)):''}</button>`:''}</div>
 ${panel({title:'Fixtures',count:up.length,body:up.length?(sn=>up.map(m=>fixtureRow(m,{click:mgc,comp:false,cat:ts.length>1&&!cf,coaches:isStaffR(S.role)})+fxActs(m,sn)).join(''))(new Set()):`<div class="empty" style="padding:22px"><p>No upcoming fixtures${cft?' for '+esc(teamLabel(cft)):''}.</p></div>`})}
 ${panel({title:'Results',count:done.length,body:done.length?done.map(m=>fixtureRow(m,{click:mgc,comp:false,cat:ts.length>1&&!cf,coaches:isStaffR(S.role)})).join(''):`<div class="empty" style="padding:22px"><p>No results yet. Open a fixture to enter the score.</p></div>`})}`;
+}else if(t.cur==='unpaid'){
+body=`${catChips?`<div class="toolbar">${catChips}</div>`:''}${compUnpaidView(c.id,null,cf)}`;
 }else if(t.cur==='payments'){
 const px=D.compPayments.filter(x=>x.competitionId===c.id&&(!cf||compPayTid(c,x)===cf)).sort(by(x=>x.date||'',-1));
 const i=sum(px.filter(x=>x.direction!=='out'),x=>x.amount),o=sum(px.filter(x=>x.direction==='out'),x=>x.amount);
@@ -2118,17 +2177,22 @@ const c=byId(D.competitions,d.c||x.competitionId);const ts=compTeams(c);const te
 const pl=activePlayers().slice();if(x.playerId&&!pl.some(p=>p.id===x.playerId)){const pp=byId(D.players,x.playerId);if(pp)pl.push(pp)}
 const popts=[['','—'],...pl.sort(by(p=>(sq.has(p.id)?'0':'1')+p.name)).map(p=>[p.id,`${p.name} · ${p.group}${sq.has(p.id)?' · in squad':''}`])];
 modal({title:d.id?'Edit payment':'Competition payment',body:`${fld('Direction',radios('direction',[['out','Money out'],['in','Money in']],x.direction||'out'))}${fld('Description',inp('label',x.label||'','text','required placeholder="Entry fee, bus, player contribution…"'))}<div class="f2">${fld('Amount ('+esc(fin().currency)+')',inp('amount',x.amount||'','number','min="0" step="0.01"'))}${fld('Date',inp('date',x.date,'date'))}</div>${ts.length>1?fld('Category',sel('teamId',[['','Whole competition'],...ts.map(t=>[t.id,teamLabel(t)])],x.teamId||'')):''}<div class="f2">${fld('Player (optional)',sel('playerId',popts,x.playerId||''))}${fld('Method',sel('method',METHODS,x.method||'Cash'))}</div>
+<div id="cpFeeRow" hidden>${fld('Contribution per player ('+fin().currency+')',inp('setFee','','number','min="0" step="0.01" inputmode="decimal" placeholder="e.g. 125"'),'Not set yet for this category. Fill it in so invoices and the Unpaid list show what’s left to pay.').replace('</label>',' · <span id="cpFeeCat"></span></label>')}</div>
 <label class="check" id="cpInvRow"><input type="checkbox" name="invoice" id="f_invoice" ${d.id?'':(()=>{try{return localStorage.getItem('axi_inv_after')==='0'?'':'checked'}catch(e){return 'checked'}})()}> Show the invoice after saving</label>`,
 extra:d.id?`<button type="button" class="btn danger" data-act="delCompPay" data-id="${d.id}">Delete</button>${x.direction!=='out'&&x.playerId?`<button type="button" class="btn" data-act="openInvoice" data-kind="comp" data-id="${d.id}">Invoice</button>`:''}`:'',
 onOpen:form=>{const row=form.querySelector('#cpInvRow');const sync=e=>{const dir=(form.querySelector('input[name=direction]:checked')||{}).value;const pl=(form.querySelector('#f_playerId')||{}).value;row.hidden=!(dir==='in'&&pl);
 // picking a player fills in the category they play in
-const cat=form.querySelector('#f_teamId');if(cat&&e&&e.target&&e.target.id==='f_playerId'&&dir==='in'&&pl){const tt=ts.find(t=>(t.playerIds||[]).includes(pl));if(tt)cat.value=tt.id}};
+const cat=form.querySelector('#f_teamId');if(cat&&e&&e.target&&e.target.id==='f_playerId'&&dir==='in'&&pl){const tt=ts.find(t=>(t.playerIds||[]).includes(pl));if(tt)cat.value=tt.id}
+const ft=(cat&&cat.value&&ts.find(t=>t.id===cat.value))||(pl&&ts.find(t=>(t.playerIds||[]).includes(pl)))||(ts.length===1?ts[0]:null);const fr=form.querySelector('#cpFeeRow');
+if(fr){fr.hidden=!(dir==='in'&&pl&&ft&&!(teamFeeOf(ft)>0));const fc=form.querySelector('#cpFeeCat');if(fc&&ft)fc.textContent=teamLabel(ft)}};
 form.addEventListener('change',sync);sync()},
 onSubmit:async f=>{if(!f.label)return 'Describe the payment.';if(!(num(f.amount)>0))return 'Enter an amount above zero.';
 const inv=!!f.invoice;delete f.invoice;if(f.direction==='in'&&f.playerId){try{localStorage.setItem('axi_inv_after',inv?'1':'0')}catch(e){}}
 let tid=ts.length>1?(f.teamId||''):(ts.length===1&&f.playerId&&(ts[0].playerIds||[]).includes(f.playerId)?ts[0].id:(x.teamId||''));
 // a player's money in, saved for the whole competition: it belongs to the category the player plays in
 if(!tid&&f.direction==='in'&&f.playerId){const tt=ts.find(t=>(t.playerIds||[]).includes(f.playerId));if(tt)tid=tt.id}
+const setFee=num(f.setFee);delete f.setFee;
+if(setFee>0&&f.direction==='in'&&f.playerId&&c){const ft=ts.find(t=>t.id===tid)||ts.find(t=>(t.playerIds||[]).includes(f.playerId))||(ts.length===1?ts[0]:null);if(ft&&!(teamFeeOf(ft)>0)){const {_legacy,...tt}=ft;await saveTeam(c,{...tt,fee:setFee},null)}}
 const o={...f,teamId:tid,amount:num(f.amount),competitionId:c?c.id:(x.competitionId||d.c),...stamp()};let id=d.id;if(d.id)await W(()=>Store.update('compPayments/'+d.id,o),'Saved');else id=await W(()=>Store.add('compPayments',o),'Payment added');
 if(inv&&o.direction==='in'&&o.playerId&&id)setTimeout(()=>ACT.openInvoice({kind:'comp',id}),30)}});
 },
@@ -3032,6 +3096,8 @@ billName:p?`Parent of ${p.name}`:(x.label||'Customer'),billLines:p?[t?teamLabel(
 lines:[{desc:`${comp.name}${t?' · '+teamLabel(t):''}`,sub:[x.label||'Competition contribution',p?p.name:''].filter(Boolean).join(' · '),qty:1,unit:total,amount:total}],
 payments:upTo.map(y=>({date:y.date,method:y.method||'Cash',amount:num(y.amount)})),total,paid,balance:Math.max(0,total-paid),note:x.note||'',
 warn:!p?'':!t?'This payment isn’t linked to a category, and the player isn’t in any squad of this competition, so the invoice can’t show what is left to pay. Edit the payment and pick the category, or add the player to the squad.':fee>0?'':`${teamLabel(t)} has no contribution amount yet, so the invoice can’t show what is left to pay. Set it in the category’s Details.`,
+open:!!(p&&!(fee>0)),
+fix:!p?null:!t?{kind:'cat',c:comp.id||x.competitionId,pay:x.id,pid:x.playerId}:fee>0?null:{kind:'fee',c:comp.id||x.competitionId,t:t.id},
 title:`${c.short} invoice · ${p?p.name:(x.label||'')} · ${comp.name}`};
 }
 const o=byId(D.apparelOrders,id);if(!o)return null;
@@ -3044,7 +3110,7 @@ lines:[{desc:it.name,sub:[it.category,o.size?`Size ${o.size}`:'',o.kitNumber!=nu
 payments:(o.payments||[]).map(y=>({date:y.date,method:y.method||'Cash',amount:num(y.amount)})),total,paid,balance:Math.max(0,total-paid),note:o.scholarship?'Scholarship: this kit is free, nothing to pay.':'',free:!!o.scholarship,
 title:`${c.short} invoice · ${p?p.name:(o.buyer||'')} · ${it.name}`};
 }
-const invStatus=I=>I.free?'SCHOLARSHIP':I.balance<=0&&I.total>0?'PAID':I.paid>0?'PART PAID':'UNPAID';
+const invStatus=I=>I.free?'SCHOLARSHIP':I.open?'RECEIVED':I.balance<=0&&I.total>0?'PAID':I.paid>0?'PART PAID':'UNPAID';
 
 /* ---- drawing ---- */
 const INV_W=1240,INV_H=1754;
@@ -3078,7 +3144,7 @@ contact.forEach((s,i)=>text(fit(s,`500 19px ${F.b}`,340),R,y+40+i*28,`500 19px $
 y=290;line(M,y,R,y,NAVY,3);
 // title + meta
 y+=110;text('INVOICE',M,y,`600 108px ${F.d}`,NAVY,'left',4);
-const st=invStatus(I);const stc=st==='PAID'||st==='SCHOLARSHIP'?OKC:st==='PART PAID'?'#9A6610':BADC;
+const st=invStatus(I);const stc=st==='PAID'||st==='SCHOLARSHIP'?OKC:st==='PART PAID'?'#9A6610':st==='RECEIVED'?NAVY:BADC;
 const meta=[['Invoice no.',I.no||'Pending'],['Date issued',fmtDateY(I.issued)],['Status',st]];
 meta.forEach(([k,v],i)=>{const yy=y-78+i*40;text(k.toUpperCase(),R-260,yy,`500 15px ${F.m}`,MUTED,'right',2);text(v,R,yy,`600 22px ${F.b}`,k==='Status'?stc:INK,'right')});
 // bill to
@@ -3097,7 +3163,7 @@ const tx=R-470;const ty0=y;
 y+=52;text('Total',tx,y,`600 22px ${F.b}`,INK);text(money(I.total),R,y,`600 26px ${F.b}`,INK,'right');
 I.payments.forEach(pp=>{y+=40;text(fit(`Paid ${fmtDateY(pp.date)} · ${pp.method}`,`500 20px ${F.b}`,300),tx,y,`500 20px ${F.b}`,MUTED);text('−'+money(pp.amount),R,y,`500 22px ${F.b}`,MUTED,'right')});
 y+=26;line(tx,y,R,y,NAVY,2);y+=48;
-text('Balance due',tx,y,`600 24px ${F.b}`,NAVY);text(money(I.balance),R,y,`600 40px ${F.d}`,I.balance>0?BADC:NAVY,'right',1);
+text(I.open?'Received':'Balance due',tx,y,`600 24px ${F.b}`,NAVY);text(money(I.open?I.paid:I.balance),R,y,`600 40px ${F.d}`,!I.open&&I.balance>0?BADC:NAVY,'right',1);
 // stamp
 g.save();g.translate(M+180,(ty0+y)/2+6);g.rotate(-0.16);g.strokeStyle=stc;g.lineWidth=5;g.globalAlpha=.85;g.strokeRect(-150,-56,300,112);g.lineWidth=2;g.strokeRect(-140,-46,280,92);
 g.fillStyle=stc;let sfs=62;if('letterSpacing' in g)g.letterSpacing='6px';g.font=`600 ${sfs}px ${F.d}`;while(sfs>28&&g.measureText(st).width>250){sfs-=2;g.font=`600 ${sfs}px ${F.d}`}g.textAlign='center';g.textBaseline='middle';g.fillText(st,0,4);if('letterSpacing' in g)g.letterSpacing='0px';g.restore();
@@ -3143,10 +3209,10 @@ const key=invKey(I);const ready=INV_CACHE[key];
 if(!ready&&!INV_CACHE['p:'+key]){INV_CACHE['p:'+key]=1;drawInvoice(I).then(cv=>{INV_CACHE[key]={url:cv.toDataURL('image/jpeg',0.9),cv,blob:canvasToPdf(cv,I.title)};renderDrawer()}).catch(e=>{console.error(e);delete INV_CACHE['p:'+key]})}
 const st=invStatus(I);const wa=I.phone?waNumber(I.phone):'';const ok=!!(ready&&I.no);
 const api=typeof waApiOn==='function'&&waApiOn();const doc=invDoc(d.kind,d.id)||{};const busy=!!S.ui.waBusy;
-return {head:`<div class="eyebrow">Invoice · ${esc(fmtDateY(I.issued))}</div><h2>${esc(I.no||'Numbering…')}</h2><div class="s"><span class="pill ${st==='PAID'||st==='SCHOLARSHIP'?'ok':st==='PART PAID'?'warn':'bad'}">${st==='PART PAID'?'Part paid':st==='PAID'?'Paid':st==='SCHOLARSHIP'?'Scholarship':'Unpaid'}</span><span>${esc(I.billName)} · ${money(I.total)}</span></div>`,
+return {head:`<div class="eyebrow">Invoice · ${esc(fmtDateY(I.issued))}</div><h2>${esc(I.no||'Numbering…')}</h2><div class="s"><span class="pill ${st==='PAID'||st==='SCHOLARSHIP'?'ok':st==='PART PAID'||st==='RECEIVED'?'warn':'bad'}">${st==='PART PAID'?'Part paid':st==='PAID'?'Paid':st==='SCHOLARSHIP'?'Scholarship':st==='RECEIVED'?'Received · total unknown':'Unpaid'}</span><span>${esc(I.billName)} · ${money(I.total)}</span></div>`,
 body:`${api?`<div class="wa-direct"><button class="btn primary wa-btn big" data-act="invWaApi" ${ok&&wa&&!busy?'':'disabled'}>${ICON.wa}${busy?'Sending…':wa?`Send to ${waPlus(wa)}`:'No parent phone number'}</button>${doc.waSentAt?`<span class="wa-sent">${ICON.check} Sent on WhatsApp · ${esc(fmtDate(ds(new Date(doc.waSentAt))))} ${esc(fmtTime(doc.waSentAt))}${doc.waTo&&doc.waTo!==wa?' to '+waPlus(doc.waTo):''}</span>`:''}</div>`:''}
-<div class="row inv-acts">${api?'':`<button class="btn primary wa-btn" data-act="invWa" ${ok?'':'disabled'}>${ICON.wa||''}Send PDF on WhatsApp</button>`}<button class="btn" data-act="invPdf" ${ok?'':'disabled'}>${ICON.down} Download PDF</button>${api?`<button class="btn ghost" data-act="invWa" ${ok?'':'disabled'}>Other ways to send</button>`:''}${PLATFORM.canPrint()?`<button class="btn" data-act="invPrint" ${ready?'':'disabled'}>Print</button>`:''}${wa?`<a class="btn ghost" href="${esc(waChatUrl(wa,invCaption(I)))}" target="${isPhoneDevice()?'_blank':'axi_whatsapp'}">Open parent’s chat</a>`:''}</div>
-${I.warn?`<div class="callout inv-warn"><h4>Check before sending</h4><p>${esc(I.warn)}</p></div>`:''}
+<div class="row inv-acts">${api?'':`<button class="btn primary wa-btn" data-act="invWa" ${ok?'':'disabled'}>${ICON.wa||''}Send PDF on WhatsApp</button>`}<button class="btn" data-act="invPdf" ${ok?'':'disabled'}>${ICON.down} Download PDF</button>${api?`<button class="btn ghost" data-act="invWa" ${ok?'':'disabled'}>Other ways to send</button>`:''}${PLATFORM.canPrint()?`<button class="btn" data-act="invPrint" ${ready?'':'disabled'}>Print</button>`:''}${wa?`<a class="btn ghost" href="${esc(waChatUrl(wa,invShareText(I)))}" target="${isPhoneDevice()?'_blank':'axi_whatsapp'}">Open parent’s chat</a>`:''}</div>
+${I.warn?invFixBox(I):''}
 <div class="inv-paper">${ready?`<img src="${ready.url}" alt="Invoice ${esc(I.no||'')} for ${esc(I.billName)}">`:`<div class="empty" style="padding:60px 20px"><p>Preparing invoice…</p></div>`}</div>
 <p class="muted small" style="margin:0">${api?`One tap sends the PDF from the academy’s WhatsApp number straight to the parent${wa?` (${waPlus(wa)})`:''}, named “${esc(invCaption(I))}”.${I.phone===''?' Add the parent’s phone number on the player’s profile first.':''}`:`The PDF is sent as “${esc(invCaption(I))}”. ${isPhoneDevice()?'Tap <b>Send PDF on WhatsApp</b>, choose WhatsApp, then the parent.':`<b>Send PDF on WhatsApp</b> saves the PDF and opens ${wa?'the parent’s chat':'WhatsApp'} in WhatsApp Web, in the same tab every time. Drag the PDF from Chrome’s downloads into the chat and press Send. WhatsApp doesn’t let websites attach a file by themselves.`}${I.phone===''?' Add the parent’s phone number on the player’s profile to open their chat directly.':''}`} Change the contact details and footer shown on invoices in Team &amp; settings.</p>`};
 }};
@@ -3154,6 +3220,23 @@ function waNumber(ph){let d=String(ph).replace(/\D/g,'');if(!d)return '';if(d.st
 /* the line shown under the PDF in WhatsApp: "ATELIER XI INVOICE TO (Parent of Ghadi Feghali)" */
 function invCaption(I){return `${String(cfg().short||'Academy').toUpperCase()} INVOICE TO (${I.child?`Parent of ${I.child}`:I.billName})`}
 const invMessage=invCaption;
+// the text sent with the PDF: who it's for, then what's paid and what's left
+function invShareText(I){const cap=invCaption(I);if(!I||I.free||I.open||!(I.total>0))return cap;
+return cap+'\n'+(I.balance>0?`${t('Total')} ${money(I.total)} · ${t('Paid')} ${money(I.paid)} · ${t('Balance due')} ${money(I.balance)}`:`${t('Total')} ${money(I.total)} · ${t('Paid in full')}`)}
+// staff only: fix what stops the invoice from showing the balance, right here
+function invFixBox(I){const f=I.fix,c=f&&byId(D.competitions,f.c);let form='';
+if(f&&c&&f.kind==='fee'){const tm=compTeams(c).find(x=>x.id===f.t);
+form=`<div class="inv-fix"><label class="inv-fix-l">${esc(tm?teamLabel(tm):'Category')}: contribution per player (${esc(fin().currency)})<input class="input" type="number" min="0" step="0.01" inputmode="decimal" id="invFixFee" placeholder="e.g. 125"></label><button type="button" class="btn sm primary" data-act="invFixFee" data-c="${esc(c.id)}" data-t="${esc(f.t)}">Save</button></div>`}
+else if(f&&c&&f.kind==='cat'){const ts=compTeams(c);
+form=ts.length?`<div class="inv-fix"><label class="inv-fix-l">Category<select class="input" id="invFixCat">${ts.map(x=>`<option value="${esc(x.id)}">${esc(teamLabel(x))}</option>`).join('')}</select></label><label class="check"><input type="checkbox" id="invFixSq" checked> Add ${esc(I.child||'the player')} to this squad</label><button type="button" class="btn sm primary" data-act="invFixCat" data-c="${esc(c.id)}" data-id="${esc(f.pay)}" data-p="${esc(f.pid)}">Save</button></div>`:''}
+return `<div class="callout inv-warn"><h4>Check before sending</h4><p>${esc(I.warn)}</p>${form}</div>`}
+ACT.invFixFee=async d=>{const c=byId(D.competitions,d.c);const tm=c&&compTeams(c).find(x=>x.id===d.t);const el=document.getElementById('invFixFee');const v=num(el&&el.value);
+if(!tm)return;if(!(v>0)){el&&el.focus();return toast('Enter the contribution per player.',true)}
+const {_legacy,...tt}=tm;await saveTeam(c,{...tt,fee:v},'Contribution saved');setTimeout(()=>{try{renderDrawer()}catch(e){}},80)};
+ACT.invFixCat=async d=>{const c=byId(D.competitions,d.c);const sel=document.getElementById('invFixCat');const tid=sel&&sel.value;if(!c||!tid)return;
+const add=(document.getElementById('invFixSq')||{}).checked;await W(()=>Store.update('compPayments/'+d.id,{teamId:tid}),'Payment linked to the category');
+const tm=compTeams(byId(D.competitions,c.id)||c).find(x=>x.id===tid);if(add&&tm&&d.p&&!(tm.playerIds||[]).includes(d.p)){const {_legacy,...tt}=tm;await saveTeam(c,{...tt,playerIds:[...(tm.playerIds||[]),d.p]},null)}
+setTimeout(()=>{try{renderDrawer()}catch(e){}},80)};
 function invFileName(I){return invCaption(I).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()+'.pdf'}
 async function invPdfBlob(){const d=S.drawer;const I=invoiceData(d.kind,d.id);const c=INV_CACHE[invKey(I)];if(c&&c.blob)return {I,blob:c.blob};const cv=await drawInvoice(I);return {I,blob:canvasToPdf(cv,I.title)}}
 /* Phones get the share sheet (WhatsApp app). Computers skip it, so Windows doesn't ask to install the WhatsApp app:
@@ -3171,7 +3254,7 @@ Object.assign(ACT,{
 openInvoice:d=>{const pid=d.kind==='pay'?((allPays().find(x=>x.id===d.id)||{}).playerId||d.pid):null;$$('.scrim').forEach(x=>x.remove());if(S.drawer)closeDrawer();openDrawer('invoice',d.id,{kind:d.kind,pid,openedAt:Date.now()});setTimeout(renderDrawer,8100)},
 invPdf:async()=>{try{const {I,blob}=await invPdfBlob();if(PLATFORM.canDownload()){await PLATFORM.download(invFileName(I),blob);toast('Invoice saved')}}catch(e){if(e&&e.code!=='declined')toast('Couldn’t create the PDF.',true)}},
 invWa:()=>{const d=S.drawer;if(!d)return;const I=invoiceData(d.kind,d.id);if(!I)return;const c=INV_CACHE[invKey(I)];if(!c||!c.blob)return toast('The invoice is still being prepared.',true);
-const name=invFileName(I),cap=invCaption(I);let file=null;try{file=new File([c.blob],name,{type:'application/pdf'})}catch(e){}
+const name=invFileName(I),cap=invShareText(I);let file=null;try{file=new File([c.blob],name,{type:'application/pdf'})}catch(e){}
 if(file&&isPhoneDevice()&&navigator.canShare&&(()=>{try{return navigator.canShare({files:[file]})}catch(e){return false}})()){navigator.share({files:[file],title:name.replace(/\.pdf$/,''),text:cap}).catch(e=>{if(e&&e.name!=='AbortError')invWaFallback(I,c.blob,name,cap)});return}
 invWaFallback(I,c.blob,name,cap)},
 invShare:async()=>{try{const {I,blob}=await invPdfBlob();const file=new File([blob],invFileName(I),{type:'application/pdf'});await navigator.share({files:[file],title:I.title,text:invMessage(I)})}catch(e){if(e&&e.name!=='AbortError')toast('Couldn’t open sharing. Use Download PDF instead.',true)}},
@@ -5868,7 +5951,7 @@ if(S.mode==='preview'){S.pushDemo='on';render();return toast('Notifications are 
 const st=pushState();
 if(st==='ios')return pushIosHelp();
 if(st==='none')return toast('This browser can’t show notifications. Try Chrome or Safari.',true);
-if(st==='blocked')return toast('Notifications are blocked for this app. Allow them in your phone’s settings.',true);
+if(st==='blocked')return pushBlockedHelp();
 try{const p=await Notification.requestPermission();
 if(p!=='granted'){render();return toast(p==='denied'?'Notifications are blocked. You can allow them later in your phone’s settings.':'Notifications stay off.',p==='denied')}
 const tok=await pushToken();if(!tok)throw new Error('no token');await pushSave(tok);PUSH_CHECKED=true;pushListen();render();toast('Notifications are on')}
@@ -5878,11 +5961,36 @@ ACT.pushHide=()=>{lsS('axi-push-hide','1');render()};
 ACT.pushShow=()=>{lsS('axi-push-hide',null);render();setTimeout(()=>{const c=document.querySelector('.push-card');c&&c.scrollIntoView({behavior:'smooth',block:'center'})},60)};
 function pushIosHelp(){modal({title:'Notifications on iPhone',submit:'Got it',onSubmit:()=>{},
 body:`<ol class="push-steps"><li>Open this page in Safari.</li><li>Tap Share, then Add to Home Screen.</li><li>Open Atelier XI from your Home Screen and sign in.</li><li>Tap Turn on notifications on your home page.</li></ol>`})}
-// the parent's home: a card until notifications are on (or hidden)
-function pushCard(){if(!pushReady())return '';const st=pushState();if(st==='on'||st==='none'||lsG('axi-push-hide'))return '';
-const txt=st==='ios'?'On iPhone, reminders work once Atelier XI is on your Home Screen.':st==='blocked'?'Notifications are blocked for this app. Allow them in your phone’s settings to get reminders.':'Get a reminder on this phone before training and matches.';
-const btn=st==='ios'?`<button class="btn sm primary" data-act="pushOn">Show me how</button>`:st==='blocked'?'':`<button class="btn sm primary" data-act="pushOn">${ICON_BELL}<span>Turn on notifications</span></button>`;
+// blocked on this phone: the app may not ask again, so show the steps to allow it in the settings
+const pushAndroid=()=>/Android/i.test(navigator.userAgent);
+function pushBlockedHelp(){
+const ios=pushIOS(),and=pushAndroid(),home=pushHome();
+const steps=ios?['Open your iPhone’s Settings app.','Tap Notifications, then Atelier XI.','Turn on Allow Notifications.','Come back to Atelier XI and tap Turn on notifications.']
+:and&&home?['Press and hold the Atelier XI icon on your Home Screen, then tap App info.','Tap Notifications and turn them on.','Come back to Atelier XI and tap Turn on notifications.']
+:and?['Tap the icon to the left of the address bar, then Permissions.','Turn on Notifications.','Come back to Atelier XI and tap Turn on notifications.']
+:['Click the icon to the left of the address bar.','Set Notifications to Allow.','Come back to Atelier XI and click Turn on notifications.'];
+const more=ios?'If Atelier XI isn’t in the list, remove it from your Home Screen, add it again from Safari, open it and tap Allow.'
+:and&&home?t('Already on there? In Chrome, tap ⋮ → Settings → Site settings → Notifications, and allow {site}.',{site:location.hostname}):'';
+const why=ios||and?'Notifications were blocked on this phone, so the app can’t ask again. Turn them back on in the phone’s settings:':'Notifications were blocked in this browser, so the app can’t ask again. Turn them back on in the browser:';
+modal({title:'Turn notifications back on',submit:'Got it',onSubmit:()=>{},
+body:`<div class="push-ask"><span class="push-ic big" aria-hidden="true">${ICON_BELL}</span><p>${esc(why)}</p><ol class="push-steps">${steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${more?`<p class="muted small push-more">${esc(more)}</p>`:''}</div>`});
+}
+// back from the phone's settings: draw again if notifications changed there
+let PUSH_SEEN=null;
+document.addEventListener('visibilitychange',()=>{try{if(!pushReady())return;const st=pushState();
+if(document.visibilityState==='hidden'){PUSH_SEEN=st;return}
+if(PUSH_SEEN!=null&&st!==PUSH_SEEN){PUSH_SEEN=null;render()}}catch(e){}});
+// the parent's home (and a coach's check-in page): a card until notifications are on (or hidden)
+function pushCard(who){if(!pushReady())return '';const st=pushState();if(st==='on'||st==='none'||lsG('axi-push-hide'))return '';
+const txt=st==='ios'?'On iPhone, reminders work once Atelier XI is on your Home Screen.':st==='blocked'?'Notifications are blocked for this app. Allow them in your phone’s settings to get reminders.':who==='staff'?'Get the academy’s reminders and updates on this phone.':'Get a reminder on this phone before training and matches.';
+const btn=st==='ios'||st==='blocked'?`<button class="btn sm primary" data-act="pushOn">Show me how</button>`:`<button class="btn sm primary" data-act="pushOn">${ICON_BELL}<span>Turn on notifications</span></button>`;
 return `<section class="panel push-card"><span class="push-ic" aria-hidden="true">${ICON_BELL}</span><div class="grow"><b>Reminders on your phone</b><p>${txt}</p>${btn?`<div class="push-acts">${btn}</div>`:''}</div><button type="button" class="ib push-x" data-act="pushHide" aria-label="Hide">✕</button></section>`}
+// My profile: notifications on this phone, for everyone signed in
+function pushPanel(){if(!pushReady())return '';const st=pushState();if(st==='none')return '';
+const pill=st==='on'?'<span class="pill ok">Turned on</span>':st==='blocked'?'<span class="pill bad">Blocked</span>':'<span class="pill plain">Turned off</span>';
+const txt={on:'The academy’s reminders and updates come to this phone.',off:'Get the academy’s reminders and updates on this phone.',blocked:'Notifications are blocked for this app. Allow them in your phone’s settings to get reminders.',ios:'On iPhone, reminders work once Atelier XI is on your Home Screen.'}[st]||'';
+const btn=st==='off'?`<button class="btn primary" data-act="pushOn">${ICON_BELL}<span>Turn on notifications</span></button>`:st==='blocked'||st==='ios'?`<button class="btn primary" data-act="pushOn">Show me how</button>`:'';
+return `<section class="panel push-panel"><div class="panel-h"><h2>Notifications</h2>${pill}</div><div class="panel-b"><p class="hint" style="margin:0">${esc(txt)}</p>${btn?`<div class="push-acts">${btn}</div>`:''}</div></section>`}
 // on opening the app: ask once to turn notifications on (again after 3 days if "Not now")
 let PUSH_ASKED=false;
 function pushAskGuard(){
@@ -6166,6 +6274,7 @@ const others=all.filter(s=>!mine.includes(s));
 const nx=!mine.length?nextDaysSession(me):null;
 return `<div class="ci-wrap"><h1 class="ci-hi">${hi}</h1>
 ${cur?big(cur.s):`<section class="ci-card empty"><div class="tb-bg" aria-hidden="true">${ART.pitch}</div><div class="ci-when">${esc(fmtDay(t))}</div><h2 class="ci-what">No session for you today</h2><div class="ci-sub">${nx?`Next: ${esc(fmtDay(nx.ds))} · ${esc(nx.s.group)} ${esc(nx.s.start||'')}${nx.s.end?'–'+esc(nx.s.end):''}${nx.s.pitch?' · '+esc(nx.s.pitch):''}`:'Nothing planned for you this week.'}</div></section>`}
+${pushCard('staff')}
 ${rest.length?panel({title:'Your other sessions today',count:rest.length,body:`<div class="list">${rest.map(small).join('')}</div>`}):''}
 ${others.length?`<details class="ci-more"${!mine.length?' open':''}><summary>Covering another session today?</summary><div class="list">${others.map(small).join('')}</div></details>`:''}
 <div class="fam-links">${[['attendance','Attendance'],['progress','Player progress'],['mysessions','My sessions'],['methodology','Methodology']].map(([r,l])=>`<button class="btn" data-act="go" data-r="${r}">${navIcon(r)}<span>${esc(l)}</span></button>`).join('')}</div>
@@ -7218,7 +7327,7 @@ ${fld('Phone',`<input id="me_emp" type="tel" data-input="meE" data-k="phone" val
 </div></div><div class="panel-f me-foot"><span>${p.updatedAt?'Last saved '+esc(fmtDate(ds(new Date(p.updatedAt)))):'Not saved yet'}</span><button class="btn primary" data-act="saveMe">Save profile</button></div></section>
 </div><div class="grid">
 <div class="callout me-who"><h4>Who sees your profile</h4><p>${esc(meWho())}</p></div>
-${card}${meLangPanel()}
+${card}${pushPanel()}${meLangPanel()}
 </div></div>`;
 };
 INPUT.meF=(v,t)=>{(S.ui.meDraft=S.ui.meDraft||{})[t.dataset.k]=v};
@@ -7934,7 +8043,7 @@ S.authSeen=1;
 /* new versions: GitHub Pages lets phones keep the old page for up to 10 minutes after an upload.
 The app looks for a newer copy when it opens (and reloads once by itself) and each time it comes
 back on screen (reloads if no window is open, otherwise offers a Refresh button). */
-const BUILD_ID='1797330481';
+const BUILD_ID='1797614547';
 let updBusy=0,updOffered=0;
 async function checkUpdate(opening){
 if(updBusy||updOffered||!/^https?:$/.test(location.protocol)||/__BUILD/.test(BUILD_ID))return;updBusy=1;
@@ -8077,4 +8186,5 @@ if((drawn&&who&&Date.now()-t0>700)||Date.now()-t0>10000)return done();setTimeout
 tick()})();
 </script>
 </body>
-</html>
+</html>.push-more{margin:14px 0 0;text-align:start}
+
