@@ -53,6 +53,10 @@ img{max-width:100%}
 /* competition discounts */.cd-quick{display:flex;flex-wrap:wrap;gap:6px}.cd-res{padding:10px 12px;border-radius:12px;background:var(--paper-2);font-size:14px}.cd-del{color:var(--bad,#C0392B);justify-self:start}.sq-disc.on{border-color:var(--ok,#2E7D4F);color:var(--ok,#2E7D4F)}
 @media (max-width:760px){.cu-row{grid-template-columns:minmax(0,1fr) minmax(0,48%)}.cu-amt{align-items:flex-end;text-align:end}}
 .cu-nm b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+/* follow-up: missed sessions in a row */.fu-list{display:flex;flex-direction:column}.fu-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) auto;align-items:center;gap:10px 14px;padding:12px 16px;border-top:1px solid var(--line-2)}.fu-row:first-child{border-top:0}.fu-row.done{opacity:.75}.fu-who{display:flex;align-items:center;gap:10px;min-width:0}.fu-nm{display:flex;flex-direction:column;min-width:0}.fu-nm b{overflow-wrap:anywhere}.fu-info{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}.fu-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.fu-acts .btn svg{width:14px;height:14px}.fu-alert{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.fu-alert h4{margin:0 0 4px}.fu-alert p{margin:0}@media (max-width:760px){.fu-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:12px}.fu-acts{grid-column:1/-1;justify-content:flex-start}}
+.fu-alert{border-left:3px solid var(--bad);display:flex}.fu-alert .fu-tx{flex:1 1 220px;min-width:0}.fu-ic{width:36px;height:36px;border-radius:50%;background:var(--bad-bg);color:var(--bad);display:grid;place-items:center;flex:none;font-size:16px}.fu-ic svg{width:18px;height:18px}
+.fu-note{font-size:13px;color:var(--ink-2,inherit);overflow-wrap:anywhere}
+.fu-info .pill{white-space:normal;max-width:100%;text-align:left}
 </style>
 </head>
 <body>
@@ -163,7 +167,7 @@ me:{id:null},isOwner:false,canEdit:false,canWrite:null,
 month:monthOf(today()),date:today(),route:'overview',ui:{},drawer:null,readOnly:false,requested:false};
 const D={config:null,finance:null,expenses:[],repPayments:[],repExpenses:[],invPays:[],players:[],coaches:[],schedule:[],sessions:[],confirmations:{},payments:[],billing:{},
 competitions:[],matches:[],compPayments:[],apparelItems:[],apparelOrders:[],announcements:[],staffAnnouncements:[],
-tasks:[],taskStatus:{},drills:[],catalog:[],members:{},requests:[],ratingsLatest:{},kidNotes:{},book:null,guideInfo:null,resets:[],progress:[],ratings:[],playerPayments:[],potm:[],potmVotes:[],profiles:{},staffCards:{},activity:{},rsvps:{},rsvpsUp:{},miniK:{},miniS:{},miniShare:[]};
+tasks:[],taskStatus:{},drills:[],catalog:[],members:{},requests:[],ratingsLatest:{},kidNotes:{},book:null,guideInfo:null,resets:[],progress:[],ratings:[],playerPayments:[],potm:[],potmVotes:[],profiles:{},staffCards:{},activity:{},rsvps:{},rsvpsUp:{},miniK:{},miniS:{},miniShare:[],sessRecent:[]};
 const LOADED=new Set();
 let Store=null, USER=null, ASSETS=null, DL=null;
 const cfg=()=>({...DEFAULT_CONFIG,...(D.config||{})});
@@ -224,6 +228,7 @@ function subDoc(key,path,after){Subs.on(key,()=>Store.subDoc(path,d=>{D[key]=d;L
 function wire(){
 const R=S.realRole;
 subDoc('config','config/academy');
+if(isStaffR(R))subCol('sessRecent','sessions',{where:[['date','>=',(()=>{const d=parseD(today());d.setDate(d.getDate()-42);return ds(d)})()]]});
 if(PLATFORM.membersPublic||isStaffR(R))subCol('members','members',{},rows=>{const m=toMap(rows);if(S.mode==='live')setTimeout(resolveRole,0);else setTimeout(()=>wireKids(),0);setTimeout(()=>{if(typeof wireMini==='function')wireMini()},0);return m});
 subCol('schedule','schedule');
 subCol('competitions','competitions');
@@ -421,7 +426,7 @@ let html='';
 try{html=(PAGE_RENDER[S.route]||(()=>''))()}catch(e){console.error(e);html=`<div class="panel"><div class="empty"><h3>Something went wrong</h3><p>${esc(e.message)}</p></div></div>`}
 {const g=navGroupOf(S.route);if(g)NAV_LAST[g.id]=S.route} // the menu item reopens the tab used last
 if(hasSpaces())SPACE_LAST[spaceOf(S.route)]=S.route;
-const home=S.route===homeFor(S.role);if(home)html=meNudge()+(S.role==='parent'&&typeof miniParentHtml==='function'?miniParentHtml():'')+campAd()+withTiles(html);
+const home=S.route===homeFor(S.role);if(home)html=meNudge()+(S.role==='parent'&&typeof miniParentHtml==='function'?miniParentHtml():'')+(typeof fuAlert==='function'?fuAlert():'')+campAd()+withTiles(html);
 main.innerHTML=`<div class="page ${home?'home':''}">${stripHTML()}${subNav()}${html}</div>`;
 afterRenderMap();
 });
@@ -1465,7 +1470,8 @@ ACT.goTab=d=>{go(d.r);if(d.t){if(d.r==='players')S.ui.pst='trial';if(d.r==='coac
 /* ---------- ATTENDANCE ---------- */
 PAGE_RENDER.attendance=()=>{
 const isCoach=S.role==='coach';
-const t=tabs('attTab',[['day','Sessions'],['register','Monthly register']],'day');
+const fuN=fuRows().filter(r=>!r.done).length;
+const t=tabs('attTab',[['day','Sessions'],['follow','Follow-up',fuN||null],['register','Monthly register']],'day');
 const cells=[['Day',`<span class="mctl"><button class="ib" data-act="attDate" data-d="-1" aria-label="Previous day">‹</button><b style="min-width:96px">${esc(fmtDay(S.date))}</b><button class="ib" data-act="attDate" data-d="1" aria-label="Next day">›</button></span>`]];
 let body='';
 if(t.cur==='day'){
@@ -1481,6 +1487,8 @@ ${isCoach?chips('attMine',[['mine','My sessions'],['all','All sessions']],'mine'
 </div>${editable?`<button class="btn" data-act="extraSession">${ICON.plus} Extra session</button>`:''}</div>`;
 if(!editable&&isCoach)body+=`<div class="callout"><p>Coaches can record attendance for today and the two days before. Pick a date in that range.</p></div>`;
 body+=list.length?`<div class="sessions">${list.map(sessCard).join('')}</div>`:`<div class="panel">${empty('No sessions',D.schedule.length?`Nothing scheduled on ${esc(fmtDayLong(S.date))}${onlyMine?' for you':''}.`:'Build the weekly training schedule first. Sessions appear here on their training days.',isMgmt()&&!D.schedule.length?`<button class="btn primary" data-act="go" data-r="schedule">Open schedule</button>`:'')}</div>`;
+}else if(t.cur==='follow'){
+body=fuView();
 }else{
 const g=S.ui.regGroup||'';
 const ps=D.players.filter(p=>p.status!=='inactive'&&(!g||inGroup(p,g))).sort(by(p=>p.group+(isTrial(p)?'1':'0')+p.name));
@@ -2047,6 +2055,49 @@ const out=[];let last='';rows.forEach(r=>{const h=r.c.name+(compTeams(r.c).lengt
 out.push(`• ${r.p.name}: owes ${money(r.owes)}${r.paid>0?` (paid ${money(r.paid)} of ${money(r.fee)})`:''}`)});
 out.push('',`Total left to collect: ${money(sum(rows,r=>r.owes))}`);
 try{await navigator.clipboard.writeText(out.join('\n'));toast('List copied')}catch(e){toast('Couldn’t copy here.',true)}};
+/* ---------- Follow-up: missed 2 or more sessions in a row ---------- */
+const FU_MIN=2;
+function fuSessions(){const m=new Map();(D.sessRecent||[]).concat(D.sessions||[]).forEach(s=>{if(s&&s.id)m.set(s.id,s)});const T=today();
+return [...m.values()].filter(s=>s.kind!=='match'&&s.date&&s.date<=T&&isHeld(s)).sort(by(s=>s.date,-1))}
+// newest first: count unexcused misses until the last time he came
+function fuStreak(p,ss){let n=0;const missed=[];let lastCame=null;
+for(const s of ss){if(p.joined&&s.date<p.joined)break;if(!inGroup(p,s.group))continue;const st=s.players&&s.players[p.id];const exp=(p.trainingDays||[]).map(Number).includes(wd(s.date))||!!st;if(!exp)continue;
+if(st==='E')continue;if(st==='P'||st==='L'){lastCame=s.date;break}if(!st&&s.date===today())continue;n++;missed.push(s)}
+return {n,missed,lastCame}}
+function fuCoachGroups(){const mine=myCoachId();if(!mine)return null;const g=new Set();const d=parseD(today());
+for(let i=-7;i<=7;i++){const x=new Date(d);x.setDate(d.getDate()+i);sessionsForDate(ds(x)).forEach(s=>{if((s.coachIds||[]).includes(mine))g.add(s.group)})}return g}
+function fuRows(){if(!isStaffR(S.role)||S.role==='social')return [];const ss=fuSessions();const cg=S.role==='coach'?fuCoachGroups():null;
+return activePlayers().filter(p=>!cg||[...cg].some(g=>inGroup(p,g))).map(p=>{const st=fuStreak(p,ss),fu=p.followUp||{};
+const auto=st.n>=FU_MIN,man=!!(fu.manual&&fu.added&&!(st.lastCame&&st.lastCame>fu.added));if(!auto&&!man)return null;
+const key=auto?st.missed[st.missed.length-1].id:'m:'+fu.added;return {p,...st,auto,man,key,done:fu.key===key,fu}}).filter(Boolean)
+.sort(by(r=>(r.done?'1':'0')+String(99-r.n).padStart(2,'0')+r.p.name))}
+// his next session on his training days, for the message
+function fuNext(p){const d=parseD(today());for(let i=1;i<=14;i++){const x=new Date(d);x.setDate(d.getDate()+i);const s=sessionsForDate(ds(x)).find(s=>inGroup(p,s.group)&&(p.trainingDays||[]).map(Number).includes(x.getDay()));if(s)return s}return null}
+function fuMsg(r){const p=r.p,first=String(p.name).split(' ')[0],nx=fuNext(p);const days=r.missed.slice().reverse().map(s=>fmtDay(s.date));
+return `Hello, this is ${cfg().short||'the academy'}. We missed ${first} at training ${!days.length?'lately':days.length>2?`in the last ${days.length} sessions`:`on ${days.join(' and ')}`}. Is everything OK? We’d love to see ${first} back${nx?` at the next session on ${fmtDayLong(nx.date)}${nx.start?' at '+nx.start:''}`:' soon'}.`}
+function fuRow(r){const p=r.p,ph=waNumber(p.parentPhone||''),mg=isMgmt();
+return `<div class="fu-row ${r.done?'done':''}"><div class="fu-who">${avatar(p)}<div class="fu-nm"><b>${esc(p.name)}</b><span class="muted small">${esc(p.group)}${p.parentName?' · '+esc(p.parentName):''}</span></div></div>
+<div class="fu-info">${r.n?`<span class="pill ${r.done?'plain':'bad'}">Missed ${r.n}${r.n>1?' in a row':' session'}</span>`:''}${r.man?`<span class="pill plain">Added${r.fu.addedBy?' by '+esc(r.fu.addedBy):''} · ${esc(fmtDay(r.fu.added))}</span>`:''}${r.man&&r.fu.note?`<span class="fu-note">${esc(r.fu.note)}</span>`:''}${r.n?`<span class="muted small">${esc(r.missed.slice(0,5).reverse().map(s=>fmtDay(s.date)).join(', '))}${r.missed.length>5?'…':''}</span>`:''}<span class="muted small">${r.lastCame?`Last came ${esc(fmtDay(r.lastCame))}`:'Not seen in the last 6 weeks'}${r.done?` · Contacted ${esc(fmtDay(r.fu.date))}${r.fu.by?' by '+esc(r.fu.by):''}`:''}</span></div>
+<div class="fu-acts">${ph?`<a class="btn sm" href="tel:+${ph}">Call</a><button class="btn sm wa-btn" data-act="fuWa" data-id="${p.id}">${ICON.wa} Message</button>`:`<span class="muted small">No parent phone</span>`}${mg?(r.done?`<button class="btn sm ghost" data-act="fuUndo" data-id="${p.id}">Undo</button>`:`<button class="btn sm primary" data-act="fuDone" data-id="${p.id}" data-k="${esc(r.key)}">Contacted</button>`):''}${mg&&r.man?`<button class="btn sm ghost" data-act="fuRemove" data-id="${p.id}" title="Take him off the list">Remove</button>`:''}</div></div>`}
+function fuView(){const rows=fuRows(),todo=rows.filter(r=>!r.done),done=rows.filter(r=>r.done);
+const add=isMgmt()?`<button class="btn sm" data-act="fuAdd">+ Add a player</button>`:'';
+return `<p class="muted small" style="margin:0 0 12px">Players who missed their last ${FU_MIN} or more training sessions in a row show here by themselves, from the attendance of the last 6 weeks. Excused absences don’t count. ${isMgmt()?'You can also add a player by hand. Call or message the parent, then press Contacted.':'Call or message the parent, or tell the office.'}</p>
+${panel({title:'To call',count:todo.length,actions:add,body:todo.length?`<div class="fu-list">${todo.map(fuRow).join('')}</div>`:empty('Nobody to call',`Every player came to at least one of his last ${FU_MIN} sessions.`)})}
+${done.length?panel({title:'Contacted',count:done.length,body:`<div class="fu-list">${done.map(fuRow).join('')}</div>`,foot:'Players leave the list by themselves when they come back to training.'}):''}`}
+function fuAlert(){if(!isStaffR(S.role)||S.role==='social')return '';const todo=fuRows().filter(r=>!r.done);if(!todo.length)return '';
+const names=todo.slice(0,3).map(r=>String(r.p.name).split(' ')[0]);
+return `<div class="callout fu-alert"><span class="fu-ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.2 11.3v1.9a1.3 1.3 0 0 1-1.4 1.3 12.6 12.6 0 0 1-5.5-2 12.4 12.4 0 0 1-3.8-3.8 12.6 12.6 0 0 1-2-5.5A1.3 1.3 0 0 1 2.8 1.8h1.9a1.3 1.3 0 0 1 1.3 1.1c.1.6.2 1.2.4 1.8a1.3 1.3 0 0 1-.3 1.4l-.8.8a10 10 0 0 0 3.8 3.8l.8-.8a1.3 1.3 0 0 1 1.4-.3c.6.2 1.2.3 1.8.4a1.3 1.3 0 0 1 1.1 1.3z"/></svg></span><div class="fu-tx"><h4>${todo.every(r=>r.auto)?`${todo.length} player${todo.length===1?' has':'s have'} missed ${FU_MIN}+ sessions in a row`:`${todo.length} player${todo.length===1?'':'s'} to call about training`}</h4><p>${esc(names.join(', '))}${todo.length>3?` and ${todo.length-3} more`:''}. Call or message the parents.</p></div><button class="btn sm primary" data-act="fuOpen">See who</button></div>`}
+Object.assign(ACT,{
+fuOpen:()=>{go('attendance');S.ui.attTab='follow';render();window.scrollTo(0,0)},
+fuWa:d=>{const r=fuRows().find(x=>x.p.id===d.id);if(!r)return;const n=waNumber(r.p.parentPhone||'');if(!n)return toast('No parent phone number on this profile.',true);waOpen(waChatUrl(n,fuMsg(r)))},
+fuDone:async d=>{if(!isMgmt())return;const p=byId(D.players,d.id);await W(()=>Store.update('players/'+d.id,{followUp:{...((p&&p.followUp)||{}),key:d.k,date:today(),by:String(myName()||'').split(' ')[0]}}),'Marked as contacted')},
+fuUndo:async d=>{if(!isMgmt())return;const p=byId(D.players,d.id);await W(()=>Store.update('players/'+d.id,{followUp:{...((p&&p.followUp)||{}),key:null,date:null,by:null}}),'Moved back to To call')},
+fuRemove:async d=>{if(!isMgmt())return;await W(()=>Store.update('players/'+d.id,{followUp:null}),'Taken off the list')},
+fuAdd:()=>{if(!isMgmt())return;const listed=new Set(fuRows().map(r=>r.p.id));const ps=activePlayers().filter(p=>!listed.has(p.id)).sort(by(p=>p.name));
+modal({title:'Add a player to follow up',submit:'Add to the list',body:`${fld('Player',sel('pid',[['','Choose a player…'],...ps.map(p=>[p.id,p.name+' · '+p.group])],''))}${fld('Why (optional)',inp('note','','text','maxlength="140" placeholder="e.g. Missed last week, parent not answering"'))}`,
+onSubmit:async f=>{if(!f.pid)return 'Choose a player.';const by0=String(myName()||'').split(' ')[0];
+await W(()=>Store.update('players/'+f.pid,{followUp:{manual:true,added:today(),addedBy:by0,note:String(f.note||'').trim().slice(0,140)}}),'Added to Follow-up')}})},
+});
 function teamCard(c,t){
 const r=compRecord(c.id,t.id);const sq=(t.playerIds||[]).filter(id=>byId(D.players,id));const nx=upcomingMatches().find(m=>m.competitionId===c.id&&inTeam(m,t.id));
 const fee=num(t.fee);const paidN=fee?sq.filter(pid=>teamPaid(c.id,t.id,pid)>=teamDueOf(t,pid)).length:0;const co=(t.coachIds||[]).map(coachName);
@@ -8066,7 +8117,7 @@ S.authSeen=1;
 /* new versions: GitHub Pages lets phones keep the old page for up to 10 minutes after an upload.
 The app looks for a newer copy when it opens (and reloads once by itself) and each time it comes
 back on screen (reloads if no window is open, otherwise offers a Refresh button). */
-const BUILD_ID='1797615082';
+const BUILD_ID='1797704714';
 let updBusy=0,updOffered=0;
 async function checkUpdate(opening){
 if(updBusy||updOffered||!/^https?:$/.test(location.protocol)||/__BUILD/.test(BUILD_ID))return;updBusy=1;
