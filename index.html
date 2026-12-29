@@ -360,7 +360,7 @@ if(S.actAsFor!==S.me.id){S.actAsFor=S.me.id;S.actAs=null;try{S.actAs=localStorag
 const act=S.roles.length>1&&S.roles.includes(S.actAs)?S.actAs:r;
 const was=S.role;if(!S.viewAs)S.role=act;
 if(!changed&&S.role!==was&&!allowed(S.route))go(homeFor(S.role),true);
-if(changed){wire();wireKids();if(!allowed(S.route)||S.route===homeFor('guest')&&S.role!=='guest')go(homeFor(S.role),true)} // signing in from the guest page opens your own homeelse wireKids();
+if(changed){wire();wireKids();if(!allowed(S.route)||S.route===homeFor('guest')&&S.role!=='guest')go(homeFor(S.role),true)}else wireKids(); // signing in from the guest page opens your own home
 render();
 }
 /* someone with two roles switches between them (their own access, not a preview) */
@@ -8674,11 +8674,27 @@ S.requested=true;render();toast('Account created. The academy will approve you s
 }catch(e){return authMsg(e,mode)}
 }});
 }
-async function ownerCheck(u){
-const key='axi_owner_'+u.uid;
+// the owner is recognised by the database itself (only the owner may read ownerCheck/me).
+// A slow phone connection must not turn the owner into a visitor: try three times, and only a
+// clear "not allowed" answer means not the owner; otherwise keep what this phone knew before.
+async function ownerCheck(u,tries){
+const key='axi_owner_'+u.uid;tries=tries||3;
+for(let i=0;i<tries;i++){
 try{await FS.doc('ownerCheck/me').get({source:'server'});try{localStorage.setItem(key,'1')}catch(e){}return true}
-catch(e){if(e&&e.code==='unavailable'){try{return localStorage.getItem(key)==='1'}catch(x){return false}}try{localStorage.removeItem(key)}catch(x){}return false}
+catch(e){if(e&&e.code==='permission-denied'){
+// an old sign-in pass can make the database answer "not allowed": renew it once and ask again
+if(!u._fresh&&!isNameLogin(u.email)){u._fresh=1;try{await u.getIdToken(true);i--;continue}catch(x){}}
+try{localStorage.removeItem(key)}catch(x){}return false}
+console.warn('owner check',e&&e.code);if(i<tries-1)await new Promise(r=>setTimeout(r,1200*(i+1)))}
 }
+try{return localStorage.getItem(key)==='1'}catch(x){return false}
+}
+// signed in but not recognised (yet): look again when the connection is back or the app comes back on screen
+let OWNER_RE=0;
+function ownerRecheck(u){if(!u||S.isOwner||OWNER_RE>4)return;OWNER_RE++;
+ownerCheck(u,1).then(ok=>{const cur=AUTH&&AUTH.currentUser;if(ok&&cur&&cur.uid===u.uid&&!S.isOwner)onAuth(cur)}).catch(()=>{})}
+window.addEventListener('online',()=>{const u=AUTH&&AUTH.currentUser;if(u&&!S.isOwner&&S.realRole==='guest')ownerRecheck(u)});
+document.addEventListener('visibilitychange',()=>{const u=AUTH&&AUTH.currentUser;if(document.visibilityState==='visible'&&u&&!S.isOwner&&S.realRole==='guest')ownerRecheck(u)});
 async function onAuth(u){
 Subs.offAll();resetData();S.viewAs=null;S.requested=false;S.coachId=null;
 S.me.id=u?u.uid:null;S.email=u?u.email:null;S.verified=!!(u&&(u.emailVerified||isNameLogin(u.email)));S.displayName=u?(u.displayName||(isNameLogin(u.email)?'':u.email)):null;
@@ -8693,11 +8709,12 @@ wire();
 if(!allowed(S.route))go(homeFor(S.role),true);
 render();
 S.authSeen=1;
+if(u&&!S.isOwner)setTimeout(()=>{if(S.realRole==='guest'&&AUTH.currentUser&&AUTH.currentUser.uid===u.uid)ownerRecheck(u)},6000);
 }
 /* new versions: GitHub Pages lets phones keep the old page for up to 10 minutes after an upload.
 The app looks for a newer copy when it opens (and reloads once by itself) and each time it comes
 back on screen (reloads if no window is open, otherwise offers a Refresh button). */
-const BUILD_ID='1798542849';
+const BUILD_ID='1798544786';
 let updBusy=0,updOffered=0;
 async function checkUpdate(opening){
 if(updBusy||updOffered||!/^https?:$/.test(location.protocol)||/__BUILD/.test(BUILD_ID))return;updBusy=1;
