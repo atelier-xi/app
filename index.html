@@ -2795,6 +2795,7 @@ function sessRateInfo(cid,s){const r=coachRate(cid);if(r&&r.type==='monthly')ret
 if(!isMatchSess(s))for(const g of payGroups(s)){const v=groupRateOf(g);if(v!=null)return {rate:v,why:'group',group:g}}
 return {rate:r?num(r.rate):0,why:isMatchSess(s)?'match':'coach'}}
 function sessRate(cid,s){return sessRateInfo(cid,s).rate}
+const matchSessLab=s=>{const g=sessGroup(s);return g?'Match · '+g:'Match'};
 const rateWhy=i=>i.why==='group'?`${i.group} rate`:i.why==='match'?'Match · coach’s own rate':i.why==='monthly'?'Monthly salary':'Coach’s own rate';
 const expIn=m=>D.expenses.filter(x=>x.month===m);
 const compInM=m=>sum(D.compPayments.filter(x=>monthOf(x.date)===m&&x.direction!=='out'),x=>x.amount);
@@ -3353,7 +3354,7 @@ ATELIER XI — Coach month calendar: tick sessions in one go
 /* pay, session by session: what each counted session pays and why; the total is what the coach has earned */
 function coachPayList(cid,r,pr){
 const rows=r.rows.filter(x=>x.st==='confirmed'||x.st==='pending');if(!rows.length)return '';
-const line=x=>{const i=sessRateInfo(cid,x.s);const lab=isMatchSess(x.s)?sessTitle(x.s):payGroup(x.s)||'Session';
+const line=x=>{const i=sessRateInfo(cid,x.s);const lab=isMatchSess(x.s)?`${matchSessLab(x.s)} ${x.s.title||''}`.trim():payGroup(x.s)||'Session';
 return `<div class="li cpl ${x.st}"><div class="grow"><div class="t">${esc(fmtDay(x.s.date))} · ${esc(lab)}</div><div class="s">${isMatchSess(x.s)?esc(x.s.start||''):esc((x.s.start||'')+(x.s.end?'–'+x.s.end:''))} · ${esc(rateWhy(i))}${x.st==='pending'?' · <b>waiting for confirmation</b>':''}</div></div><b class="cpl-amt">${money(i.rate)}</b></div>`};
 const ok=rows.filter(x=>x.st==='confirmed'),wt=rows.filter(x=>x.st==='pending');
 const grp=new Map();ok.forEach(x=>{const i=sessRateInfo(cid,x.s);const k=rateWhy(i)+'|'+i.rate;const o=grp.get(k)||{n:0,rate:i.rate,why:rateWhy(i)};o.n++;grp.set(k,o)});
@@ -3385,7 +3386,7 @@ let cells='';for(let i=0;i<lead;i++)cells+='<div class="cal-cell cal-pad" aria-h
 days.forEach(([ds,ss])=>{const fut=ds>t;const dn=parseD(ds);
 cells+=`<div class="cal-cell ${ss.length?'':'cal-empty'} ${ds===t?'cal-today':''}"><div class="cal-d"><b>${dn.getDate()}</b><span>${DAY_SHORT[dn.getDay()]}</span></div>${ss.map(s=>{const st=calState(s,c.id);const mine=(s.coachIds||[]).includes(c.id);
 const lab=st==='confirmed'?'confirmed':st==='pending'?'waiting for confirmation':st==='rejected'?'rejected':'not ticked';
-return `<button class="cal-chip ${st} ${mine?'':'other'}" ${fut||!mg?'disabled':''} data-act="calTick" data-s="${s.id}" data-c="${c.id}" aria-pressed="${st==='confirmed'}" aria-label="${esc(fmtDay(ds))} ${esc(s.group)} ${esc(s.start||'')}, ${lab}" title="${mg?esc(rateWhy(sessRateInfo(c.id,s))+' · '+money(sessRate(c.id,s))):''}">${st==='confirmed'?ICON.check:st==='pending'?'<i class="cal-dot"></i>':''}<span>${esc(s.start||'')}</span><span>${s.kind==='match'?'Match':esc(s.group)}</span></button>`}).join('')}</div>`});
+return `<button class="cal-chip ${st} ${mine?'':'other'}" ${fut||!mg?'disabled':''} data-act="calTick" data-s="${s.id}" data-c="${c.id}" aria-pressed="${st==='confirmed'}" aria-label="${esc(fmtDay(ds))} ${esc(isMatchSess(s)?matchSessLab(s):s.group)} ${esc(s.start||'')}, ${lab}" title="${mg?esc(rateWhy(sessRateInfo(c.id,s))+' · '+money(sessRate(c.id,s))):''}">${st==='confirmed'?ICON.check:st==='pending'?'<i class="cal-dot"></i>':''}<span>${esc(s.start||'')}</span><span>${isMatchSess(s)?esc(matchSessLab(s)):esc(s.group)}</span></button>`}).join('')}</div>`});
 const cal=`<div class="cal-tools"><div class="row"><button class="ib" data-act="month" data-d="-1" aria-label="Previous month">‹</button><b class="cal-m">${esc(fmtMonth(S.month))}</b><button class="ib" data-act="month" data-d="1" aria-label="Next month">›</button></div>
 ${chips('calAll',[['','Their sessions'],['1','All sessions']],'','Which sessions')}</div>
 ${mg?`<div class="row">${todo.length?`<button class="btn primary sm" data-act="calTickAll" data-c="${c.id}">${ICON.check} Tick all their scheduled sessions · ${todo.length}</button>`:''}${r.pending?`<button class="btn sm" data-act="confirmCoachAll" data-c="${c.id}">Confirm ${r.pending} waiting</button>`:''}${PLATFORM.canDownload()?`<button class="btn sm" data-act="coachPdf" data-c="${c.id}">${ICON.pdf} PDF</button>`:''}</div>`:''}
@@ -3395,7 +3396,7 @@ ${mg?`<div class="row">${todo.length?`<button class="btn primary sm" data-act="c
 return {head:`<div class="eyebrow">${esc(c.title||'Coach')} · ${fmtMonth(S.month)}</div><h2>${esc(c.name)}</h2><div class="s"><span><b>${r.ok}</b> counted</span>${r.pending?`<span>${r.pending} waiting</span>`:''}${r.rejected?`<span>${r.rejected} rejected</span>`:''}${due!=null?`<span>Earned ${money(due)}</span>`:''}${exp!=null&&mg?`<span>Expected <b>${money(exp)}</b></span>`:''}</div>`,
 body:`<div class="cp-sum"><div><b>${pl.planned}</b><span>planned</span></div><div><b>${pl.given}</b><span>given</span></div><div><b>${pl.waiting}</b><span>waiting</span></div><div><b>${pl.upcoming}</b><span>to come</span></div>${pl.missed?`<div class="bad"><b>${pl.missed}</b><span>missed</span></div>`:''}${exp!=null&&mg?`<div class="hl"><b>${money(exp)}</b><span>expected pay</span></div>`:''}</div>`+panel({title:'Sessions this month',tight:false,body:cal,foot:mg?'Tap a session to tick it. Sessions you tick count straight away. Tap a counted session again to remove it. Future days are locked.':''})+
 (pr&&pr.r&&!pr.monthly?coachPayList(c.id,r,pr):'')+
-panel({title:'Check-ins',count:r.total,body:r.rows.length?`<div class="list">${r.rows.map(x=>`<div class="li"><div class="grow"><div class="t">${esc(fmtDay(x.s.date))} · ${esc(x.s.kind==='match'?sessTitle(x.s):payGroup(x.s))}</div><div class="s">${x.s.kind==='match'?esc(x.s.start||''):esc(x.s.start)+'–'+esc(x.s.end)} · ${x.s.coaches[c.id].manual?'added by '+esc(personName(x.s.coaches[c.id].by)):'checked in '+fmtTime(x.s.coaches[c.id].at)}</div></div>${coachPill(x.st)}</div>`).join('')}</div>`:empty('No check-ins','No sessions recorded for this coach this month.')})};
+panel({title:'Check-ins',count:r.total,body:r.rows.length?`<div class="list">${r.rows.map(x=>`<div class="li"><div class="grow"><div class="t">${esc(fmtDay(x.s.date))} · ${esc(isMatchSess(x.s)?`${matchSessLab(x.s)} ${x.s.title||''}`.trim():payGroup(x.s))}</div><div class="s">${x.s.kind==='match'?esc(x.s.start||''):esc(x.s.start)+'–'+esc(x.s.end)} · ${x.s.coaches[c.id].manual?'added by '+esc(personName(x.s.coaches[c.id].by)):'checked in '+fmtTime(x.s.coaches[c.id].at)}</div></div>${coachPill(x.st)}</div>`).join('')}</div>`:empty('No check-ins','No sessions recorded for this coach this month.')})};
 }};
 Object.assign(ACT,{
 openCoach:d=>openDrawer('coach',d.id),
@@ -4911,7 +4912,7 @@ if(o.pay&&r.r)cpStats(W,[['Earned so far',money(r.due)],['Waiting + to come',mon
 if(o.sessions){
 W.text('SESSIONS',CP_M,W.y+10,`600 26px ${CP_F.d}`,CP_C.NAVY,'left',3);W.y+=40;
 const ss=r.pl.rows.slice().sort(by(x=>x.ds+(x.s.start||'')));
-if(ss.length)W.table([{h:'DATE',w:13,v:x=>fmtDate(x.ds)},{h:'DAY',w:7,v:x=>DAY_SHORT[parseD(x.ds).getDay()]},{h:'SESSION',w:27,b:true,v:x=>(x.match?`Match ${x.s.title||''}${sessGroup(x.s)?' · '+sessGroup(x.s):''}`:payGroup(x.s)||'Session')+(x.planned?'':' (covered)')},{h:'TIME',w:14,v:x=>(x.s.start||'')+(x.s.end?'–'+x.s.end:'')},{h:'PITCH',w:o.pay?13:19,v:x=>x.s.pitch||''},{h:'STATUS',w:12,b:true,v:x=>CPAY_ST[x.st][0],tone:x=>CPAY_ST[x.st][1]},...(o.pay&&!r.monthly?[{h:'PAY',w:8,a:'right',v:x=>['confirmed','pending','upcoming'].includes(x.st)?money(sessRate(r.c.id,x.s)):'—'}]:[])],ss);
+if(ss.length)W.table([{h:'DATE',w:13,v:x=>fmtDate(x.ds)},{h:'DAY',w:7,v:x=>DAY_SHORT[parseD(x.ds).getDay()]},{h:'SESSION',w:27,b:true,v:x=>(x.match?`${matchSessLab(x.s)} ${x.s.title||''}`.trim():payGroup(x.s)||'Session')+(x.planned?'':' (covered)')},{h:'TIME',w:14,v:x=>(x.s.start||'')+(x.s.end?'–'+x.s.end:'')},{h:'PITCH',w:o.pay?13:19,v:x=>x.s.pitch||''},{h:'STATUS',w:12,b:true,v:x=>CPAY_ST[x.st][0],tone:x=>CPAY_ST[x.st][1]},...(o.pay&&!r.monthly?[{h:'PAY',w:8,a:'right',v:x=>['confirmed','pending','upcoming'].includes(x.st)?money(sessRate(r.c.id,x.s)):'—'}]:[])],ss);
 else W.note('No sessions planned or given this month.');
 }
 if(o.pay){
@@ -8714,7 +8715,7 @@ if(u&&!S.isOwner)setTimeout(()=>{if(S.realRole==='guest'&&AUTH.currentUser&&AUTH
 /* new versions: GitHub Pages lets phones keep the old page for up to 10 minutes after an upload.
 The app looks for a newer copy when it opens (and reloads once by itself) and each time it comes
 back on screen (reloads if no window is open, otherwise offers a Refresh button). */
-const BUILD_ID='1798544786';
+const BUILD_ID='1798563210';
 let updBusy=0,updOffered=0;
 async function checkUpdate(opening){
 if(updBusy||updOffered||!/^https?:$/.test(location.protocol)||/__BUILD/.test(BUILD_ID))return;updBusy=1;
