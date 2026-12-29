@@ -64,6 +64,7 @@ img{max-width:100%}
 .ck-avs{display:flex;flex:none}.ck-avs .av+.av{margin-inline-start:-18px}
 .pfind input.ck-find{padding-inline-start:34px!important}
 /* camp folders: telling the parents, and what parents see */.ck-tell{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;margin:0 0 14px;border-radius:16px;background:var(--paper);border:1px solid var(--line)}.ck-tell>svg{width:20px;height:20px;flex:none;color:#1C3D93}.ck-tell .grow{display:flex;flex-direction:column;gap:2px;min-width:200px;flex:1}.ck-tell-b{display:flex;gap:8px;flex-wrap:wrap}.ck-tell-b .btn svg{width:14px;height:14px}.ck-tlist{display:flex;flex-direction:column;margin-top:10px}.ck-trow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line-2)}.ck-trow .grow{display:flex;flex-direction:column;min-width:0;flex:1}.ck-trow .btn svg{width:14px;height:14px}.ck-what{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px}.ck-wi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--paper);text-align:start;cursor:pointer;color:inherit;font:inherit;min-width:0}.ck-wi b{font-size:14px}.ck-wi span:last-child{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.ck-wn{font:italic 800 26px/1 var(--f-display);color:#1C3D93;margin-bottom:4px}.ck-priv{margin:0 0 14px;font-size:12.5px;color:var(--muted)}
+.ck-pt{display:flex;gap:14px;align-items:flex-start;padding:12px;margin:0 0 12px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}.ck-pt img,.ck-pt-none{width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 15%;background:#F3F5F9;flex:none}.ck-pt-none{display:grid;place-items:center;color:var(--muted)}.ck-pt-none svg{width:22px;height:22px}.ck-pt .grow{display:flex;flex-direction:column;gap:2px;min-width:0}
 </style>
 </head>
 <body>
@@ -6342,7 +6343,7 @@ return S.role==='parent'&&S.realRole==='parent'&&S.mode==='live'&&!myKidIds().le
 const campKidsAll=()=>(D.campKids||[]).filter(k=>k.camp===CAMP.id).sort(by(k=>String(k.name||'').toLowerCase()));
 const campPlayer=k=>k&&k.pid?byId(D.players,k.pid):null;
 const campMiniKid=k=>k&&k.mini?((D.miniK||{})[k.mini.u]||[]).find(x=>x.id===k.mini.id)||null:null;
-const campAv=(k,cls)=>{const mk=campMiniKid(k);if(mk)return miniAv(mk,cls);const p=campPlayer(k);return avatar(p?{...p,name:k.name||p.name}:{name:k.name||'?'},cls||'')};
+const campAv=(k,cls)=>{if(k.portraitThumb)return avatar({name:k.name,photoData:k.portraitThumb},cls||'');const mk=campMiniKid(k);if(mk)return miniAv(mk,cls);const p=campPlayer(k);return avatar(p?{...p,name:k.name||p.name}:{name:k.name||'?'},cls||'')};
 const campKind=k=>k.mini?'Mini Atelier':k.pid?'Academy':'From outside';
 const campFirst=k=>String(k&&k.name||'').split(' ')[0]||'your child';
 const campPhotosOf=id=>(D.campPhotos||[]).filter(p=>(p.kids||[]).includes(id)).sort(by(p=>p.at||0));
@@ -6365,7 +6366,7 @@ async function campSync(force){
 if((CAMP_SYNC&&!force)||!campStaffReal()||!LOADED.has('members')||!LOADED.has('campKids')||!LOADED.has('campPhotos'))return;
 const bad=campKidsAll().filter(k=>!campSame(k.uids,campUidsNow(k))||(k.photoN||0)!==campPhotosOf(k.id).length),phBad=(D.campPhotos||[]).filter(p=>!campSame(p.uids,campPhotoUids(p.kids)));
 if(!bad.length&&!phBad.length)return;CAMP_SYNC=1;
-try{for(const k of bad)await Store.update('campKids/'+k.id,{uids:campUidsNow(k),photoN:campPhotosOf(k.id).length});
+try{for(const k of bad){const u=campUidsNow(k);await Store.update('campKids/'+k.id,{uids:u,photoN:campPhotosOf(k.id).length});if(k.portrait)await Store.update('campPhotoData/'+k.portrait,{uids:u}).catch(e=>console.warn(e))}
 for(const p of phBad){const u=campPhotoUids(p.kids);await Store.update('campPhotos/'+p.id,{uids:u});await Store.update('campPhotoData/'+p.id,{uids:u})}}
 catch(e){console.warn('camp sync',e)}finally{setTimeout(()=>{CAMP_SYNC=0},4000)}
 }
@@ -6449,12 +6450,24 @@ body:ph==null?'<p class="muted small">Loading the pictures…</p>':ph.length?`<d
 const rows=CAMP_RATE.map(([key,a,b],i)=>`${i===0?'<div class="ck-rsec">The 3 camp days</div>':i===3?'<div class="ck-rsec">After 3 days</div>':''}<div class="ck-rate"><span class="l"><b>${esc(a)}</b><em>${esc(b)}</em></span><span class="ck-rv"><span class="mini-dots">${[1,2,3,4,5].map(n=>`<button type="button" class="${(CD.rate[key]||0)>=n?'on':''}" data-act="campRate" data-k="${key}" data-v="${n}" aria-label="${esc(a)}: ${n} of 5, ${CAMP_LV[n]}">${n}</button>`).join('')}</span><span class="ck-lv">${esc(CAMP_LV[CD.rate[key]||0]||'Not rated')}</span></span></div>`).join('');
 const days=`<div class="ck-days">${CAMP.days.map((d,i)=>`<label class="ck-day"><input type="checkbox" data-change="campDay" value="${i+1}" ${CD.days.includes(i+1)?'checked':''}><span>${esc(d[0])}</span></label>`).join('')}</div>`;
 const rep=panel({title:'Camp report',actions:`<button class="btn sm" data-act="campReportPdf" data-id="${esc(k.id)}">${ICON.pdf} Report</button><button class="btn sm" data-act="campCertPdf" data-id="${esc(k.id)}">${ICON.pdf} Certificate</button>`,
-body:`<div class="ck-repf">${fld('Days he came',days)}<div class="ck-rates">${rows}</div>
+body:`<div class="ck-repf">${campPortraitBox(k)}${fld('Days he came',days)}<div class="ck-rates">${rows}</div>
 ${fld('Coach’s comment',`<textarea data-input="campC" rows="4" maxlength="900" placeholder="What ${esc(first)} did well at the camp, and what to work on next.">${esc(CD.comment)}</textarea>`)}
 <label class="check"><input type="checkbox" data-change="campShared" ${CD.shared?'checked':''}> Show the report and the certificate to his parents</label>
 <div class="row"><button class="btn primary" data-act="campSaveRep" ${CD.dirty?'':'disabled'}>${CD.dirty?'Save the report':'Saved'}</button></div></div>`});
 return `<div class="row" style="margin-bottom:12px"><button class="btn sm" data-act="campBack">← All the kids</button></div>`+head+rep+pics;
 }
+function campPortraitBox(k){const th=k.portraitThumb;
+return `<div class="ck-pt">${th?`<img src="${esc(th)}" alt="Report photo of ${esc(k.name||'')}">`:`<span class="ck-pt-none">${ICON.cam}</span>`}<div class="grow"><b>Report photo</b><span class="muted small">${th?(k.portraitCut?'Cut out: he stands in the circle in the middle of his report.':'A normal photo: it shows inside the circle. A PNG with the background removed looks cleaner.'):'A photo of him facing the camera, for the middle of his report. Best: a PNG with the background removed.'}</span>
+<div class="row" style="gap:6px;margin-top:8px"><button type="button" class="btn sm" data-act="campPortrait" data-id="${esc(k.id)}">${th?'Change photo':'Add photo'}</button>${th?`<button type="button" class="btn sm ghost" data-act="campPortraitDel" data-id="${esc(k.id)}">Remove</button>`:''}</div></div></div>`}
+// a PNG with a transparent background stays a PNG (cut out); any other photo becomes a JPEG
+async function campPortraitPrep(f){const url=URL.createObjectURL(f);
+try{const img=await imgLoad(url),iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+const draw=(max,bg)=>{const s=Math.min(1,max/Math.max(iw,ih)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(iw*s));c.height=Math.max(1,Math.round(ih*s));const g=c.getContext('2d');if(bg){g.fillStyle=bg;g.fillRect(0,0,c.width,c.height)}g.drawImage(img,0,0,c.width,c.height);return c};
+let cut=false;if(/png|webp|gif/i.test(f.type||'')){const c=draw(400),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let tr=0,n=0;for(let i=3;i<d.length;i+=16){n++;if(d[i]<200)tr++}cut=tr>n*0.05}
+let data='';if(cut){for(const m of [1100,950,800,650,500]){data=draw(m).toDataURL('image/png');if(data.length<=PHOTO_CAP)break}}else data=imgToData(img,1100,0.85);
+if(data.length>PHOTO_CAP)throw new Error('That photo is too big. Try a smaller one.');
+return {data,cut,thumb:draw(140,'#F3F5F9').toDataURL('image/jpeg',0.82)}}
+finally{URL.revokeObjectURL(url)}}
 function campSaveBtn(){const b=document.querySelector('[data-act=campSaveRep]');if(b){b.disabled=!CD.dirty;b.textContent=CD.dirty?'Save the report':'Saved'}}
 Object.assign(INPUT,{campC:v=>{CD.comment=v;CD.dirty=true;campSaveBtn()}});
 Object.assign(CHANGE,{
@@ -6484,6 +6497,13 @@ await campRecount(kids);
 toast(fail?`${ok} uploaded, ${fail} didn’t go through.`:`${ok} picture${ok===1?'':'s'} added${kids.length?'':`. Tap ${ok===1?'it':'them'} to tick who is in ${ok===1?'it':'them'}.`}`,!!fail)}
 
 Object.assign(ACT,{
+campPortrait:async d=>{const k=byId(D.campKids,d.id);if(!k)return;const f=await pickImage();if(!f)return;
+try{toast('Preparing the photo…');const pp=await campPortraitPrep(f),id='pt_'+k.id;
+await W(async()=>{await Store.set('campPhotoData/'+id,{camp:CAMP.id,data:pp.data,uids:campUidsNow(k),kind:'portrait'});await Store.update('campKids/'+k.id,{portrait:id,portraitCut:pp.cut,portraitThumb:pp.thumb})},pp.cut?'Report photo saved (cut out)':'Report photo saved');CAMP_FULL[id]=pp.data;delete CAMP_FREQ[id]}
+catch(e){photoErr(e)}},
+campPortraitDel:d=>{const k=byId(D.campKids,d.id);if(!k||!k.portrait)return;
+confirmBox('Remove report photo',`Remove ${campFirst(k)}’s report photo? His report uses his first camp picture instead.`,'Remove',async()=>{const id=k.portrait;
+await W(async()=>{await Store.update('campKids/'+k.id,{portrait:null,portraitCut:false,portraitThumb:null});await Store.del('campPhotoData/'+id)},'Report photo removed');delete CAMP_FULL[id];delete CAMP_FREQ[id]})},
 campRetry:()=>{S.campErr=null;['campKids','campPhotos','campMine','campMinePh'].forEach(k=>{Subs.off(k);LOADED.delete(k)});campWire(true);render()},
 campOpen:d=>{S.ui.campKid=d.id;render();window.scrollTo(0,0)},
 campBack:()=>{const back=()=>{CD.id=null;CD.dirty=false;S.ui.campKid='';render();window.scrollTo(0,0)};if(CD.dirty)return confirmBox('Leave without saving?','The camp report has changes that aren’t saved.','Leave',back);back()},
@@ -6518,7 +6538,7 @@ campRemoveKid:d=>{const k=byId(D.campKids,d.id);if(!k)return;
 confirmBox('Remove from the camp',`Remove ${k.name} from the camp? His camp report is deleted and he’s taken off his pictures. The pictures stay in the camp.`,'Remove',async()=>{
 await campPhotosReady();
 await W(async()=>{for(const p of campPhotosOf(k.id)){const kids=(p.kids||[]).filter(x=>x!==k.id);const u=campPhotoUids(kids);await Store.update('campPhotos/'+p.id,{kids,uids:u});await Store.update('campPhotoData/'+p.id,{uids:u})}
-await Store.del('campKids/'+k.id)},`${k.name} removed from the camp`);CD.id=null;S.ui.campKid='';render()})},
+if(k.portrait)await Store.del('campPhotoData/'+k.portrait).catch(()=>{});await Store.del('campKids/'+k.id)},`${k.name} removed from the camp`);CD.id=null;S.ui.campKid='';render()})},
 campInvite:d=>{const k=byId(D.campKids,d.id);if(!k)return;$$('.scrim').forEach(x=>x.remove());
 const link=`${paLink()}?join=parent&child=${encodeURIComponent(String(k.name||'').trim())}`,fn=campFirst(k),c=cfg().short||'Atelier XI',ph=waNumber(k.parentPhone||'');
 const msg=`Hello${k.parentName?' '+String(k.parentName).split(' ')[0]:''}, this is ${c}. ${fn}’s ${CAMP.full} folder is ready in our app: his pictures from the camp, his camp report and his certificate.\n\n1. Open this link: ${link}\n2. Create your account (it’s already set as parent of ${k.name}).\n3. We approve it, and you’ll find ${fn}’s folder on the app’s home page.`;
@@ -6598,7 +6618,7 @@ async function campLinkSave(uid,ids){
 const want=new Set(ids);let changed=false;
 for(const k of campKidsAll()){const old=k.parentUids||[],has=old.includes(uid),on=want.has(k.id);if(has===on)continue;
 const pu=on?[...old,uid]:old.filter(x=>x!==uid);
-try{await Store.update('campKids/'+k.id,{parentUids:pu,uids:campUidsNow({...k,parentUids:pu})});changed=true}catch(e){console.warn('camp link',e);toast('Saved, but the camp folder link didn’t go through: '+errMsg(e),true)}}
+try{const u=campUidsNow({...k,parentUids:pu});await Store.update('campKids/'+k.id,{parentUids:pu,uids:u});if(k.portrait)await Store.update('campPhotoData/'+k.portrait,{uids:u}).catch(()=>{});changed=true}catch(e){console.warn('camp link',e);toast('Saved, but the camp folder link didn’t go through: '+errMsg(e),true)}}
 await campPhotosReady();await new Promise(r=>setTimeout(r,400));await campSync(true);
 }
 
@@ -6636,72 +6656,101 @@ return hero+what+`<div id="ckRep">${rep}</div><div id="ckPics">${pics}</div>`;
 }
 
 /* ---------- the certificate and the report (PDF) ---------- */
-async function campPdfPrep(){await invFonts();try{await Promise.all(['700 20px "Instrument Sans"','600 20px "IBM Plex Mono"','800 40px "Big Shoulders Display"'].map(f=>document.fonts.load(f)))}catch(e){}
+async function campPdfPrep(){await invFonts();try{await Promise.all(['700 20px "Instrument Sans"','800 20px "Instrument Sans"','600 20px "IBM Plex Mono"','800 40px "Big Shoulders Display"'].map(f=>document.fonts.load(f)))}catch(e){}
 let logo=null;try{logo=await imgLoad(IMG.crestN)}catch(e){}return logo}
 function campCanvasKit(g){
-const T=(s,x,y,font,color,align='center',ls=0)=>{g.font=font;g.fillStyle=color;g.textAlign=align;g.textBaseline='alphabetic';if('letterSpacing' in g)g.letterSpacing=ls+'px';g.fillText(String(s),x,y);if('letterSpacing' in g)g.letterSpacing='0px'};
+const T=(s,x,y,font,color,align='left',ls=0)=>{g.font=font;g.fillStyle=color;g.textAlign=align;g.textBaseline='alphabetic';if('letterSpacing' in g)g.letterSpacing=ls+'px';g.fillText(String(s),x,y);if('letterSpacing' in g)g.letterSpacing='0px'};
+const W_=(s,font,ls=0)=>{g.font=font;if('letterSpacing' in g)g.letterSpacing=ls+'px';const w=g.measureText(String(s)).width;if('letterSpacing' in g)g.letterSpacing='0px';return w};
+const fitSize=(s,weight,family,size,max,min=16,ls=0)=>{while(size>min&&W_(s,`${weight} ${size}px ${family}`,ls)>max)size-=1;return size};
 const wrap=(s,font,max)=>{g.font=font;const out=[];String(s||'').split(/\n+/).forEach(par=>{let cur='';par.split(' ').forEach(w=>{const t=cur?cur+' '+w:w;if(g.measureText(t).width>max&&cur){out.push(cur);cur=w}else cur=t});if(cur)out.push(cur)});return out};
 const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
-const snow=(x0,y0,w,h,n,col)=>{let s=7;const rnd=()=>(s=(s*9301+49297)%233280)/233280;g.fillStyle=col;for(let i=0;i<n;i++){g.globalAlpha=.25+rnd()*.5;g.beginPath();g.arc(x0+rnd()*w,y0+rnd()*h,1.5+rnd()*3.5,0,7);g.fill()}g.globalAlpha=1};
-return {T,wrap,rr,snow};
+const line=(x1,y1,x2,y2,col,w=1)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+const dots=(cx,y,n,col)=>{for(let i=0;i<n;i++){g.fillStyle=col;g.beginPath();g.arc(cx+(i-(n-1)/2)*8,y,1.6,0,7);g.fill()}};
+return {T,W_,fitSize,wrap,rr,line,dots};
 }
-const CAMP_BLUE='#1C3D93',CAMP_ICE='#A9D1FF',CAMP_NAVY='#102347';
+const CAMP_BLUE='#1C3D93',CAMP_NAVY='#102347',CAMP_MUTED='#7A8194',CAMP_LINE='#E4E7EE',CAMP_SOFT='#F3F5F9';
+// the kid's report photo (a cut-out PNG looks best), or else his first camp picture
+async function campPortrait(k){
+const ids=[k.portrait,...((campStaff()?campPhotosOf(k.id):campMinePhotos(k.id)).slice(0,1).map(p=>p.id))].filter(Boolean);
+for(const id of ids){try{const v=await campFull(id);if(v){const im=await imgLoad(v);return {im,cut:id===k.portrait&&!!k.portraitCut}}}catch(e){}}
+return null}
+const campAvg=r=>{const v=CAMP_RATE.map(([k])=>num((r||{})[k])||0).filter(x=>x>0);return v.length?Math.round(sum(v)/v.length*10)/10:null};
 async function campCertCanvas(k){
-const logo=await campPdfPrep(),F=CP_F,W=1754,H=1240,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),{T,rr,snow}=campCanvasKit(g),c=cfg();
-g.fillStyle='#FBF7EF';g.fillRect(0,0,W,H);
-g.fillStyle=CAMP_BLUE;g.fillRect(0,0,W,22);g.fillRect(0,H-22,W,22);
-g.strokeStyle=CAMP_BLUE;g.lineWidth=5;g.strokeRect(54,54,W-108,H-108);g.strokeStyle='rgba(16,35,71,.25)';g.lineWidth=1.5;g.strokeRect(74,74,W-148,H-148);
-snow(90,90,260,200,26,CAMP_ICE);snow(W-350,90,260,200,26,CAMP_ICE);snow(90,H-290,260,200,22,CAMP_ICE);snow(W-350,H-290,260,200,22,CAMP_ICE);
-if(logo){const lw=118,lh=lw*logo.height/logo.width;g.drawImage(logo,(W-lw)/2,112,lw,lh)}
-T(`${(c.name||'Atelier XI Football Academy').toUpperCase()}`,W/2,300,`500 20px ${F.m}`,'rgba(16,35,71,.62)','center',5);
-T('CERTIFICATE',W/2,420,`800 124px ${F.d}`,CAMP_NAVY,'center',8);
-T('OF PARTICIPATION',W/2,478,`600 30px ${F.b}`,CAMP_BLUE,'center',9);
-T('This certifies that',W/2,570,`500 30px ${F.b}`,'rgba(16,35,71,.62)');
-let fs=112;const nm=String(k.name||'').toUpperCase();g.font=`800 ${fs}px ${F.d}`;if('letterSpacing' in g)g.letterSpacing='3px';while(fs>60&&g.measureText(nm).width>W-420){fs-=4;g.font=`800 ${fs}px ${F.d}`}if('letterSpacing' in g)g.letterSpacing='0px';
-T(nm,W/2,690,`800 ${fs}px ${F.d}`,CAMP_BLUE,'center',3);
-g.fillStyle='rgba(16,35,71,.25)';g.fillRect(W/2-420,722,840,2);
-T(`took part in the ${CAMP.full}`,W/2,790,`600 34px ${F.b}`,CAMP_NAVY);
-T(`${CAMP.dates} · ${CAMP.venue}`,W/2,840,`500 26px ${F.b}`,'rgba(16,35,71,.62)');
-const bw=330,gap=28,bx0=(W-(bw*3+gap*2))/2;
-CAMP.days.forEach(([d,x],i)=>{const bx=bx0+i*(bw+gap);rr(bx,890,bw,96,16);g.fillStyle=CAMP_BLUE;g.fill();
-T(d.toUpperCase(),bx+bw/2,928,`800 24px ${F.d}`,CAMP_ICE,'center',3);T(x,bx+bw/2,964,`600 24px ${F.b}`,'#FFFFFF')});
-const sy=1092;g.fillStyle='rgba(16,35,71,.45)';g.fillRect(250,sy,420,2);g.fillRect(W-670,sy,420,2);
-T('THE COACHES',460,sy+36,`500 18px ${F.m}`,'rgba(16,35,71,.62)','center',4);
-T(fmtDayLong(CAMP.to),W-460,sy-14,`600 26px ${F.b}`,CAMP_NAVY);T('DATE',W-460,sy+36,`500 18px ${F.m}`,'rgba(16,35,71,.62)','center',4);
-T((c.short||'Atelier XI')+' · '+(c.slogan||'The art of player development'),W/2,sy+36,`500 16px ${F.m}`,'rgba(16,35,71,.42)','center',3);
+const logo=await campPdfPrep(),F=CP_F,W=1754,H=1240,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),{T,fitSize,line}=campCanvasKit(g),c=cfg();
+g.fillStyle='#FFFFFF';g.fillRect(0,0,W,H);
+g.strokeStyle=CAMP_NAVY;g.lineWidth=2;g.strokeRect(60,60,W-120,H-120);g.strokeStyle=CAMP_LINE;g.lineWidth=1;g.strokeRect(74,74,W-148,H-148);
+if(logo){const lw=104,lh=lw*logo.height/logo.width;g.drawImage(logo,(W-lw)/2,120,lw,lh)}
+T((c.name||'Atelier XI Football Academy').toUpperCase(),W/2,292,`500 17px ${F.m}`,CAMP_MUTED,'center',5);
+T('CERTIFICATE',W/2,410,`800 112px ${F.d}`,CAMP_NAVY,'center',10);
+T('OF PARTICIPATION',W/2,462,`600 22px ${F.b}`,CAMP_BLUE,'center',10);
+T('Presented to',W/2,556,`500 26px ${F.b}`,CAMP_MUTED,'center');
+const nm=String(k.name||''),fs=fitSize(nm,800,F.b,84,W-460,44);
+T(nm,W/2,652,`800 ${fs}px ${F.b}`,CAMP_NAVY,'center');
+line(W/2-360,692,W/2+360,692,CAMP_LINE,2);
+T(`for taking part in the ${CAMP.full}`,W/2,760,`500 30px ${F.b}`,CAMP_NAVY,'center');
+T(`${CAMP.dates}  ·  ${CAMP.venue}`,W/2,806,`500 22px ${F.b}`,CAMP_MUTED,'center');
+T(CAMP.days.map(d=>d[1]).join('   ·   ').toUpperCase(),W/2,872,`500 15px ${F.m}`,CAMP_BLUE,'center',3);
+const sy=1040;line(260,sy,660,sy,CAMP_NAVY,1.5);line(W-660,sy,W-260,sy,CAMP_NAVY,1.5);
+T('THE COACHES',460,sy+36,`500 15px ${F.m}`,CAMP_MUTED,'center',4);
+T(parseD(CAMP.to).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'}),W-460,sy-16,`600 24px ${F.b}`,CAMP_NAVY,'center');T('DATE',W-460,sy+36,`500 15px ${F.m}`,CAMP_MUTED,'center',4);
+T((c.short||'Atelier XI').toUpperCase()+'  ·  ATELIER-XI.COM',W/2,H-100,`500 13px ${F.m}`,'#A9AEBB','center',4);
 return cv;
 }
 async function campReportCanvas(k){
-const logo=await campPdfPrep(),F=CP_F,W=1240,H=1754,M=90,R=W-M,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),{T,wrap,rr,snow}=campCanvasKit(g),c=cfg();
-let photo=null;const pid=((campStaff()?campPhotosOf(k.id):campMinePhotos(k.id))[0]||{}).id;
-if(pid){try{const v=await campFull(pid);if(v)photo=await imgLoad(v)}catch(e){}}
-g.fillStyle='#FBF7EF';g.fillRect(0,0,W,H);
-g.fillStyle=CAMP_BLUE;g.fillRect(0,0,W,430);snow(0,0,W,430,70,'#FFFFFF');
-let crest=null;try{crest=await imgLoad(IMG.crestW)}catch(e){}
-if(crest){const lw=84;g.drawImage(crest,M,64,lw,lw*crest.height/crest.width)}
-const lx=M+(crest?108:0);T(`${(c.short||'Atelier XI').toUpperCase()} · ${CAMP.full.toUpperCase()}`,lx,96,`500 16px ${F.m}`,CAMP_ICE,'left',3);
-T('CAMP REPORT',lx,170,`800 78px ${F.d}`,'#FFFFFF','left',4);
-const pw=photo?300:0;let ns=60;const nm=String(k.name||'').toUpperCase();g.font=`800 ${ns}px ${F.d}`;while(ns>34&&g.measureText(nm).width>R-M-pw-40){ns-=2;g.font=`800 ${ns}px ${F.d}`}
-T(nm,M,282,`800 ${ns}px ${F.d}`,CAMP_ICE,'left',2);
-const p=campPlayer(k);T([p?(p.group||''):'',CAMP.dates,CAMP.venue].filter(Boolean).join('  ·  '),M,330,`500 22px ${F.b}`,'rgba(255,255,255,.85)','left');
-if(photo){const x=R-pw,y=70,s=Math.max(pw/photo.width,pw/photo.height),sw=pw/s,sh=pw/s;g.save();rr(x,y,pw,pw,22);g.clip();g.drawImage(photo,(photo.width-sw)/2,(photo.height-sh)/2,sw,sh,x,y,pw,pw);g.restore();g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=4;rr(x,y,pw,pw,22);g.stroke()}
-const sec=(label,y)=>{T(label.toUpperCase(),M,y,`600 20px ${F.b}`,CAMP_NAVY,'left',3);g.font=`600 20px ${F.b}`;const tw=g.measureText(label.toUpperCase()).width+label.length*3+18;g.fillStyle='rgba(16,35,71,.14)';for(let i=tw;i<R-M;i+=6)g.fillRect(M+i,y-7,2,2)};
-const dots=(x,y,v,col)=>{for(let n=1;n<=5;n++){g.beginPath();g.arc(x+(n-1)*30,y,10,0,7);if(v>=n){g.fillStyle=col;g.fill()}else{g.strokeStyle='rgba(16,35,71,.25)';g.lineWidth=2;g.stroke()}}};
-let y=500;const days=(k.days||[]).map(Number);sec('Attendance',y);
-CAMP.days.forEach(([d],i)=>{const x=M+i*200,on=days.includes(i+1);rr(x,y+26,180,54,27);g.fillStyle=on?CAMP_BLUE:'rgba(16,35,71,.06)';g.fill();T((on?'✓ ':'')+d,x+90,y+62,`600 22px ${F.b}`,on?'#FFFFFF':'rgba(16,35,71,.45)')});
-y=650;sec('The 3 camp days',y);const r=k.rate||{};
-const cw=(R-M-48)/3;CAMP_RATE.slice(0,3).forEach(([key,a,b],i)=>{const x=M+i*(cw+24),top=y+28;rr(x,top,cw,220,18);g.fillStyle='#FFFFFF';g.fill();
-T(a.toUpperCase(),x+26,top+48,`800 30px ${F.d}`,CAMP_BLUE,'left',3);T(b,x+26,top+90,`600 22px ${F.b}`,CAMP_NAVY,'left');
-dots(x+38,top+148,r[key]||0,CAMP_BLUE);T(CAMP_LV[r[key]||0]||'Not rated',x+26,top+196,`600 20px ${F.b}`,'rgba(16,35,71,.62)','left')});
-y=950;sec('After 3 days',y);
-const hw=(R-M-24)/2;CAMP_RATE.slice(3).forEach(([key,a,b],i)=>{const x=M+(i%2)*(hw+24),top=y+28+Math.floor(i/2)*150;rr(x,top,hw,130,18);g.fillStyle='#FFFFFF';g.fill();
-T(a,x+26,top+46,`700 26px ${F.b}`,CAMP_NAVY,'left');T(b,x+26,top+80,`500 19px ${F.b}`,'rgba(16,35,71,.62)','left');
-dots(x+38,top+108,r[key]||0,CAMP_BLUE);T(CAMP_LV[r[key]||0]||'Not rated',x+206,top+115,`600 19px ${F.b}`,'rgba(16,35,71,.62)','left')});
-y=1336;if(k.comment){sec('The coach’s comment',y);const ls=wrap(k.comment,`500 24px ${F.b}`,R-M-60).slice(0,9);rr(M,y+28,R-M,ls.length*36+52,18);g.fillStyle='#FFFFFF';g.fill();ls.forEach((l,i)=>T(l,M+30,y+28+56+i*36,`500 24px ${F.b}`,CAMP_NAVY,'left'))}
-T('Ratings from 1 to 5: getting started, developing, good, very good, excellent.',M,H-110,`500 17px ${F.b}`,'rgba(16,35,71,.5)','left');
-g.fillStyle='rgba(16,35,71,.14)';g.fillRect(M,H-90,R-M,2);
-T(`${(c.name||c.short||'Atelier XI').toUpperCase()}${c.phone?' · '+c.phone:''}`,M,H-56,`500 15px ${F.m}`,'rgba(16,35,71,.42)','left',2);
-if(logo){const lw=44;g.drawImage(logo,R-lw,H-84,lw,lw*logo.height/logo.width)}
+const logo=await campPdfPrep(),F=CP_F,W=1240,H=1754,M=80,R=W-M,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),{T,W_,fitSize,wrap,rr,line,dots}=campCanvasKit(g),c=cfg();
+const pt=await campPortrait(k),p=campPlayer(k),mk=campMiniKid(k),r=k.rate||{},days=(k.days||[]).map(Number);
+g.fillStyle='#FFFFFF';g.fillRect(0,0,W,H);
+// top bar
+if(logo){const lw=58;g.drawImage(logo,M,42,lw,lw*logo.height/logo.width)}
+T((c.name||'Atelier XI Football Academy').toUpperCase(),M+76,68,`600 15px ${F.m}`,CAMP_NAVY,'left',3);
+T(c.slogan||'The art of player development',M+76,94,`500 17px ${F.b}`,CAMP_MUTED);
+T(CAMP.full.toUpperCase(),R,68,`600 15px ${F.m}`,CAMP_NAVY,'right',3);T('Camp report',R,94,`500 17px ${F.b}`,CAMP_MUTED,'right');
+line(M,130,R,130,CAMP_LINE,2);
+// portrait in a soft circle with light diagonal stripes
+const cx=W/2,cy=470,rad=270;
+g.strokeStyle=CAMP_LINE;g.lineWidth=2;g.beginPath();g.arc(cx,cy,rad+26,0,7);g.stroke();
+g.save();g.beginPath();g.arc(cx,cy,rad,0,7);g.clip();g.fillStyle=CAMP_SOFT;g.fillRect(cx-rad,cy-rad,rad*2,rad*2);
+g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=16;for(let i=-rad*2;i<rad*2;i+=44){g.beginPath();g.moveTo(cx+i,cy+rad);g.lineTo(cx+i+rad*2,cy-rad);g.stroke()}
+if(pt&&!pt.cut){const s=Math.max(rad*2/pt.im.width,rad*2/pt.im.height),sw=rad*2/s,sh=rad*2/s;g.drawImage(pt.im,(pt.im.width-sw)/2,Math.max(0,(pt.im.height-sh)*0.3),sw,sh,cx-rad,cy-rad,rad*2,rad*2)}
+g.restore();
+if(pt&&pt.cut){const bw=560,bh=650,s=Math.min(bw/pt.im.width,bh/pt.im.height),dw=pt.im.width*s,dh=pt.im.height*s,bottom=cy+rad+50;g.drawImage(pt.im,cx-dw/2,bottom-dh,dw,dh);
+const gr=g.createLinearGradient(0,bottom-90,0,bottom);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'#FFFFFF');g.fillStyle=gr;g.fillRect(cx-dw/2-2,bottom-90,dw+4,92)}
+if(!pt){T(initials(k.name),cx,cy+40,`800 120px ${F.b}`,'#C9CEDA','center')}
+// left column: who
+const lx=M+110;const grp=(mk&&mk.group)||(p&&p.group)||k.group||'';
+T(grp?String(grp).toUpperCase():'CAMP',lx,270,`800 52px ${F.d}`,CAMP_BLUE,'center',2);
+const parts=String(k.name||'').trim().split(/\s+/),first=parts.shift()||'',last=parts.join(' ');
+const fs=Math.min(fitSize(first,800,F.b,50,220,26),last?fitSize(last,800,F.b,50,220,26):50);
+T(first,lx,352,`800 ${fs}px ${F.b}`,CAMP_NAVY,'center');if(last)T(last,lx,352+fs+6,`800 ${fs}px ${F.b}`,CAMP_NAVY,'center');
+let ly=352+(last?fs+6:0)+42;dots(lx,ly,3,'#C3C8D4');ly+=40;
+T(k.mini?'Mini Atelier':p?'Academy player':'Guest player',lx,ly,`500 21px ${F.b}`,CAMP_MUTED,'center');
+if(k.born||(mk&&mk.born)){ly+=32;T('Born '+(k.born||mk.born),lx,ly,`500 21px ${F.b}`,CAMP_MUTED,'center')}
+ly+=46;const badge='CHRISTMAS CAMP 2026',bw0=W_(badge,`700 14px ${F.m}`,2)+40;rr(lx-bw0/2,ly-26,bw0,40,6);g.fillStyle=CAMP_BLUE;g.fill();T(badge,lx,ly,`700 14px ${F.m}`,'#FFFFFF','center',2);
+// right column: facts
+const rx=R-110,best=CAMP_RATE.filter(([key])=>(r[key]||0)>0).sort((a,b)=>(r[b[0]]||0)-(r[a[0]]||0))[0],avg=campAvg(r);
+const facts=[['Days at the camp',`${days.length} of 3`],['Overall',avg!=null?`${avg} / 5`:'—'],['Strongest',best?(best[0].startsWith('d')?best[2]:best[1]):'—'],['Dates','Dec 28 – 30'],['Venue','Sports Zone']];
+let ry=248;facts.forEach(([a,b],i)=>{T(a,rx,ry,`500 18px ${F.b}`,CAMP_MUTED,'center');const vs=fitSize(b,700,F.b,26,220,16);T(b,rx,ry+36,`700 ${vs}px ${F.b}`,CAMP_NAVY,'center');if(i<facts.length-1)dots(rx,ry+64,3,'#C3C8D4');ry+=100});
+// the three camp days, like milestones; the best one is raised
+const top=830,cw=(R-M)/3,bestDay=[1,2,3].map(i=>[i,r['d'+i]||0]).sort((a,b)=>b[1]-a[1])[0];
+[1,2,3].forEach(i=>{const x=M+(i-1)*cw,mid=x+cw/2,v=r['d'+i]||0,raised=bestDay[1]>0&&bestDay[0]===i;
+if(raised){g.save();g.shadowColor='rgba(16,35,71,.12)';g.shadowBlur=40;g.shadowOffsetY=14;g.fillStyle='#FFFFFF';g.beginPath();g.moveTo(x+18,top-18);g.lineTo(x+cw-18,top-18);g.lineTo(x+cw-18,top+222);g.lineTo(mid,top+252);g.lineTo(x+18,top+222);g.closePath();g.fill();g.restore()}
+else if(i>1&&!(bestDay[1]>0&&bestDay[0]===i-1))line(x,top+20,x,top+200,CAMP_LINE,2);
+T(`DAY ${i}`,mid,top+66,`800 64px ${F.d}`,CAMP_NAVY,'center',2);
+g.fillStyle=CAMP_BLUE;g.fillRect(mid-14,top+86,28,4);
+T(CAMP.days[i-1][1],mid,top+128,`500 21px ${F.b}`,CAMP_MUTED,'center');
+T(v?CAMP_LV[v]:(days.includes(i)?'Not rated':'Absent'),mid,top+166,`700 24px ${F.b}`,CAMP_NAVY,'center');
+for(let n=1;n<=5;n++){g.beginPath();g.arc(mid+(n-3)*22,top+198,6,0,7);g.fillStyle=v>=n?CAMP_BLUE:'#DDE1EA';g.fill()}});
+// after 3 days: four clean bars, two by two
+let y=1140;T('AFTER 3 DAYS',M,y,`600 16px ${F.m}`,CAMP_NAVY,'left',3);line(M,y+16,R,y+16,CAMP_LINE,2);
+const colW=(R-M-60)/2;CAMP_RATE.slice(3).forEach(([key,a,b],i)=>{const v=r[key]||0,x=M+(i%2)*(colW+60),yy=y+66+Math.floor(i/2)*104;
+T(a,x,yy,`700 22px ${F.b}`,CAMP_NAVY);T(v?CAMP_LV[v]:'Not rated',x+colW,yy,`600 18px ${F.b}`,v?CAMP_BLUE:CAMP_MUTED,'right');
+T(b,x,yy+26,`500 16px ${F.b}`,CAMP_MUTED);rr(x,yy+44,colW,10,5);g.fillStyle='#E9ECF2';g.fill();if(v){rr(x,yy+44,colW*v/5,10,5);g.fillStyle=CAMP_BLUE;g.fill()}});
+// the coach's comment
+if(k.comment){y=1446;T('THE COACH’S COMMENT',M,y,`600 16px ${F.m}`,CAMP_NAVY,'left',3);line(M,y+16,R,y+16,CAMP_LINE,2);y+=60;
+const ls=wrap(k.comment,`500 23px ${F.b}`,R-M-40).slice(0,5);g.fillStyle=CAMP_BLUE;g.fillRect(M,y-24,4,(ls.length-1)*34+32);ls.forEach((l,i)=>T(l,M+28,y+i*34,`500 23px ${F.b}`,CAMP_NAVY))}
+line(M,H-92,R,H-92,CAMP_LINE,2);
+T(`${(c.name||c.short||'Atelier XI').toUpperCase()}${c.phone?'  ·  '+c.phone:''}`,M,H-56,`500 14px ${F.m}`,CAMP_MUTED,'left',2);
+T('Ratings from 1 to 5: getting started · developing · good · very good · excellent',R,H-56,`500 14px ${F.b}`,'#A9AEBB','right');
 return cv;
 }
 async function campPdf(k,kind){
@@ -8572,7 +8621,7 @@ S.authSeen=1;
 /* new versions: GitHub Pages lets phones keep the old page for up to 10 minutes after an upload.
 The app looks for a newer copy when it opens (and reloads once by itself) and each time it comes
 back on screen (reloads if no window is open, otherwise offers a Refresh button). */
-const BUILD_ID='1798541129';
+const BUILD_ID='1798541478';
 let updBusy=0,updOffered=0;
 async function checkUpdate(opening){
 if(updBusy||updOffered||!/^https?:$/.test(location.protocol)||/__BUILD/.test(BUILD_ID))return;updBusy=1;
