@@ -6315,10 +6315,12 @@ let CAMP_UP=false,CAMP_SYNC=0;
 
 const campStaff=()=>['owner','admin','coach'].includes(S.role);
 const campStaffReal=()=>['owner','admin','coach'].includes(S.realRole);
+// a refused or failed read shows a message instead of loading for ever
+function campSub(key,path,opts){Subs.on(key,()=>Store.subCol(path,opts,rows=>{D[key]=rows;LOADED.add(key);if(S.campErr&&S.campErr.k===key)S.campErr=null;render()},e=>{console.warn('camp',key,e&&e.code,e&&e.message);S.campErr={k:key,code:e&&e.code||'error'};LOADED.add(key);render()}))}
 function campWire(photos){
 if(!Store)return;
-if(campStaffReal()){subCol('campKids','campKids',{where:[['camp','==',CAMP.id]]});if(photos)subCol('campPhotos','campPhotos',{where:[['camp','==',CAMP.id]]});return}
-if(S.realRole==='parent'&&S.me.id){subCol('campMine','campKids',{where:[['uids','array-contains',S.me.id]]});if(photos)subCol('campMinePh','campPhotos',{where:[['uids','array-contains',S.me.id]]})}
+if(campStaffReal()){campSub('campKids','campKids',{where:[['camp','==',CAMP.id]]});if(photos)campSub('campPhotos','campPhotos',{where:[['camp','==',CAMP.id]]});return}
+if(S.realRole==='parent'&&S.me.id){campSub('campMine','campKids',{where:[['uids','array-contains',S.me.id]]});if(photos)campSub('campMinePh','campPhotos',{where:[['uids','array-contains',S.me.id]]})}
 }
 // the folders a parent may open (or the one a coach is previewing as the parent)
 function campMine(){
@@ -6365,6 +6367,7 @@ PAGE_RENDER.camp=()=>{
 campWire(true);
 if(S.role==='parent')return campParentPage();
 const tb=titleBlock({sec:'Squad · '+CAMP.full,title:CAMP.name,month:false});
+if(S.campErr&&S.campErr.k==='campKids')return tb+`<div class="panel">${empty('Couldn’t open the camp folders',S.campErr.code==='permission-denied'?'The database refused to open them. Reload the page in a minute. If it still happens, the Firestore rules for the camp folders are missing.':'Check the internet connection, then reload the page.',`<button class="btn" data-act="campRetry">Try again</button>`)}</div>`;
 if(!LOADED.has('campKids'))return tb+`<div class="panel"><div class="empty"><h3>Loading…</h3><p>Getting the camp folders.</p></div></div>`;
 setTimeout(()=>campSync(),0);
 const k=S.ui.campKid&&byId(D.campKids,S.ui.campKid);
@@ -6446,6 +6449,7 @@ await campRecount(kids);
 toast(fail?`${ok} uploaded, ${fail} didn’t go through.`:`${ok} picture${ok===1?'':'s'} added${kids.length?'':`. Tap ${ok===1?'it':'them'} to tick who is in ${ok===1?'it':'them'}.`}`,!!fail)}
 
 Object.assign(ACT,{
+campRetry:()=>{S.campErr=null;['campKids','campPhotos','campMine','campMinePh'].forEach(k=>{Subs.off(k);LOADED.delete(k)});campWire(true);render()},
 campOpen:d=>{S.ui.campKid=d.id;render();window.scrollTo(0,0)},
 campBack:()=>{const back=()=>{CD.id=null;CD.dirty=false;S.ui.campKid='';render();window.scrollTo(0,0)};if(CD.dirty)return confirmBox('Leave without saving?','The camp report has changes that aren’t saved.','Leave',back);back()},
 campRate:d=>{const v=num(d.v);CD.rate[d.k]=(CD.rate[d.k]||0)===v?0:v;CD.dirty=true;render()},
@@ -8509,7 +8513,7 @@ S.authSeen=1;
 /* new versions: GitHub Pages lets phones keep the old page for up to 10 minutes after an upload.
 The app looks for a newer copy when it opens (and reloads once by itself) and each time it comes
 back on screen (reloads if no window is open, otherwise offers a Refresh button). */
-const BUILD_ID='1798538591';
+const BUILD_ID='1798540631';
 let updBusy=0,updOffered=0;
 async function checkUpdate(opening){
 if(updBusy||updOffered||!/^https?:$/.test(location.protocol)||/__BUILD/.test(BUILD_ID))return;updBusy=1;
