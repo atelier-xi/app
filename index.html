@@ -6693,28 +6693,80 @@ const campSignOf=k=>(k&&k.sign&&k.sign.name)?k.sign:CAMP_SIGN;
 const CAMP_FOCUS={d1:'dribbling and driving with the ball',d2:'passing and receiving',d3:'shooting and finishing',tech:'a cleaner first touch',aware:'looking up and deciding faster',phys:'coordination, speed and fitness',ment:'focus and confidence under pressure'};
 function campFocus(k){if(k.focus)return k.focus;const r=k.rate||{},w=CAMP_RATE.filter(([key])=>(r[key]||0)>0).sort((a,b)=>(r[a[0]]||0)-(r[b[0]]||0))[0];return w&&(r[w[0]]||0)<5?`Keep working on ${CAMP_FOCUS[w[0]]}.`:''}
 const campAvg=r=>{const v=CAMP_RATE.map(([k])=>num((r||{})[k])||0).filter(x=>x>0);return v.length?Math.round(sum(v)/v.length*10)/10:null};
+// a line-art snowflake
+function campFlake(g,x,y,r,col,lw){g.save();g.translate(x,y);g.strokeStyle=col;g.lineWidth=lw;g.lineCap='round';
+for(let i=0;i<6;i++){g.rotate(Math.PI/3);g.beginPath();g.moveTo(0,0);g.lineTo(0,-r);g.moveTo(0,-r*.55);g.lineTo(-r*.22,-r*.75);g.moveTo(0,-r*.55);g.lineTo(r*.22,-r*.75);g.moveTo(0,-r*.3);g.lineTo(-r*.14,-r*.42);g.moveTo(0,-r*.3);g.lineTo(r*.14,-r*.42);g.stroke()}
+g.restore()}
+// text set around a circle (top: reads left to right over the top; bottom: under the bottom)
+function campArc(g,txt,x,y,r,font,col,bottom,ls){g.save();g.font=font;g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';
+const ch=[...String(txt)],ws=ch.map(c=>g.measureText(c).width+ls),tot=ws.reduce((p,q)=>p+q,0);let cum=0;
+ch.forEach((c,i)=>{const mid=(cum+ws[i]/2)/r,a=bottom?Math.PI/2+tot/r/2-mid:-Math.PI/2-tot/r/2+mid;cum+=ws[i];
+g.save();g.translate(x+Math.cos(a)*r,y+Math.sin(a)*r);g.rotate(bottom?a-Math.PI/2:a+Math.PI/2);g.fillText(c,0,0);g.restore()});
+g.restore()}
+// little drawings for the kids' certificate
+function campStar(g,x,y,r,col){g.save();g.translate(x,y);g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}g.closePath();g.fillStyle=col;g.fill();g.restore()}
+function campBall(g,x,y,r){g.save();g.translate(x,y);g.fillStyle='#FFFFFF';g.strokeStyle='#102347';g.lineWidth=Math.max(1.5,r*.07);g.beginPath();g.arc(0,0,r,0,7);g.fill();g.stroke();
+const pent=(cx,cy,pr,rot)=>{g.beginPath();for(let i=0;i<5;i++){const a=rot+i*Math.PI*2/5;g.lineTo(cx+Math.cos(a)*pr,cy+Math.sin(a)*pr)}g.closePath();g.fillStyle='#102347';g.fill()};
+pent(0,0,r*.34,-Math.PI/2);g.save();g.beginPath();g.arc(0,0,r,0,7);g.clip();
+for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*2/5,ex=Math.cos(a)*r*.34,ey=Math.sin(a)*r*.34,fx=Math.cos(a)*r*.98,fy=Math.sin(a)*r*.98;g.beginPath();g.moveTo(ex,ey);g.lineTo(fx,fy);g.stroke();pent(Math.cos(a+Math.PI/5)*r*1.02,Math.sin(a+Math.PI/5)*r*1.02,r*.3,a+Math.PI/5)}
+g.restore();g.restore()}
+function campHat(g,x,y,r){g.save();g.translate(x,y);g.rotate(-.35);
+g.beginPath();g.moveTo(-r*.95,0);g.quadraticCurveTo(-r*.2,-r*1.7,r*1.1,-r*1.25);g.quadraticCurveTo(r*.55,-r*.9,r*.95,0);g.closePath();g.fillStyle='#C8102E';g.fill();
+g.fillStyle='#FFFFFF';g.strokeStyle='rgba(16,35,71,.15)';g.lineWidth=1;const bw=r*2.1,bh=r*.42;g.beginPath();g.roundRect?g.roundRect(-bw/2,-bh/2,bw,bh,bh/2):g.rect(-bw/2,-bh/2,bw,bh);g.fill();g.stroke();
+g.beginPath();g.arc(r*1.12,-r*1.25,r*.3,0,7);g.fill();g.stroke();g.restore()}
+function campDayIcon(g,i,x,y,s,col){g.save();g.translate(x,y);g.strokeStyle=col;g.fillStyle=col;g.lineWidth=s*.11;g.lineCap='round';g.lineJoin='round';
+if(i===0){g.beginPath();g.arc(s*.18,0,s*.3,0,7);g.stroke();[-.22,0,.22].forEach(d=>{g.beginPath();g.moveTo(-s*.55,d*s);g.lineTo(-s*.22,d*s);g.stroke()})}
+else if(i===1){g.beginPath();g.moveTo(-s*.5,s*.15);g.quadraticCurveTo(0,-s*.55,s*.5,s*.15);g.stroke();g.beginPath();g.moveTo(s*.5,s*.15);g.lineTo(s*.22,s*.12);g.moveTo(s*.5,s*.15);g.lineTo(s*.47,-s*.14);g.stroke()}
+else{g.strokeRect(-s*.5,-s*.32,s,s*.62);g.lineWidth=s*.05;for(let t=1;t<4;t++){g.beginPath();g.moveTo(-s*.5+t*s/4,-s*.32);g.lineTo(-s*.5+t*s/4,s*.3);g.stroke()}g.beginPath();g.moveTo(-s*.5,0);g.lineTo(s*.5,0);g.stroke()}
+g.restore()}
 async function campCertCanvas(k){
-const logo=await campPdfPrep(),F=CP_F,W=1754,H=1240,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),{T,fitSize,line}=campCanvasKit(g),c=cfg();
-g.fillStyle='#FFFFFF';g.fillRect(0,0,W,H);
-g.strokeStyle=CAMP_NAVY;g.lineWidth=2;g.strokeRect(60,60,W-120,H-120);g.strokeStyle=CAMP_LINE;g.lineWidth=1;g.strokeRect(74,74,W-148,H-148);
-if(logo){const lw=104,lh=lw*logo.height/logo.width;g.drawImage(logo,(W-lw)/2,120,lw,lh)}
-T((c.name||'Atelier XI Football Academy').toUpperCase(),W/2,292,`500 17px ${F.m}`,CAMP_MUTED,'center',5);
-T('CERTIFICATE',W/2,410,`800 112px ${F.d}`,CAMP_NAVY,'center',10);
-T('OF PARTICIPATION',W/2,462,`600 22px ${F.b}`,CAMP_BLUE,'center',10);
-T('Presented to',W/2,556,`500 26px ${F.b}`,CAMP_MUTED,'center');
-const nm=String(k.name||''),fs=fitSize(nm,800,F.b,84,W-460,44);
-T(nm,W/2,652,`800 ${fs}px ${F.b}`,CAMP_NAVY,'center');
-line(W/2-360,692,W/2+360,692,CAMP_LINE,2);
-T(`for taking part in the ${CAMP.full}`,W/2,760,`500 30px ${F.b}`,CAMP_NAVY,'center');
-T(`${CAMP.dates}  ·  ${CAMP.venue}`,W/2,806,`500 22px ${F.b}`,CAMP_MUTED,'center');
-T(CAMP.days.map(d=>d[1]).join('   ·   ').toUpperCase(),W/2,872,`500 15px ${F.m}`,CAMP_BLUE,'center',3);
-// signatures: one or two coaches, and the date in the middle
-const sy=1040,sg=campSignOf(k),who=sg?[[sg.name,sg.title],...(sg.name2?[[sg.name2,sg.title2]]:[])]:[];
-const sig=(x,w,name,title)=>{line(x-w/2,sy,x+w/2,sy,CAMP_NAVY,1.5);if(name)T(name,x,sy-16,`600 24px ${F.b}`,CAMP_NAVY,'center');T(String(title||'').toUpperCase(),x,sy+36,`500 15px ${F.m}`,CAMP_MUTED,'center',4)};
-const date=parseD(CAMP.to).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'});
-if(who.length===2){sig(400,360,who[0][0],who[0][1]||'Coach');sig(W/2,240,date,'Date');sig(W-400,360,who[1][0],who[1][1]||'Coach')}
-else{sig(460,400,who[0]?who[0][0]:'',who[0]?(who[0][1]||'Coach'):'The coaches');sig(W-460,400,date,'Date')}
-T((c.short||'Atelier XI').toUpperCase()+'  ·  ATELIER-XI.COM',W/2,H-100,`500 13px ${F.m}`,'#A9AEBB','center',4);
+const logo=await campPdfPrep(),F=CP_F,W=1754,H=1240,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),{T,W_,fitSize,line,rr}=campCanvasKit(g),c=cfg();
+const GOLD='#E0B43C',GOLD_D='#B8902A',ICE='#A9D1FF',RED='#C8102E';
+// winter-blue frame with snow, and snowy hills along the bottom
+g.fillStyle=CAMP_BLUE;g.fillRect(0,0,W,H);
+let sd=11;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
+for(let i=0;i<300;i++){const x=rnd()*W,y=rnd()*H,r=0.8+rnd()*3;g.globalAlpha=.2+rnd()*.5;g.fillStyle='#FFFFFF';g.beginPath();g.arc(x,y,r,0,7);g.fill()}g.globalAlpha=1;
+const ix=48,iy=48,iw=W-96,ih=H-96;rr(ix,iy,iw,ih,34);g.fillStyle='#FFFFFF';g.fill();
+g.save();rr(ix,iy,iw,ih,34);g.clip();
+// soft snowy hills at the foot of the card
+g.fillStyle='#EEF4FF';g.beginPath();g.moveTo(ix,iy+ih);g.lineTo(ix,iy+ih-90);g.quadraticCurveTo(ix+iw*.18,iy+ih-150,ix+iw*.38,iy+ih-96);g.quadraticCurveTo(ix+iw*.55,iy+ih-50,ix+iw*.72,iy+ih-110);g.quadraticCurveTo(ix+iw*.88,iy+ih-160,ix+iw,iy+ih-100);g.lineTo(ix+iw,iy+ih);g.closePath();g.fill();
+// little pine trees on the hills
+[[ix+90,iy+ih-120,42],[ix+140,iy+ih-108,30],[ix+iw-110,iy+ih-130,46],[ix+iw-160,iy+ih-118,32]].forEach(([x,y,h])=>{g.fillStyle='#BFD5F5';g.beginPath();g.moveTo(x,y-h);g.lineTo(x+h*.45,y);g.lineTo(x-h*.45,y);g.closePath();g.fill();g.beginPath();g.moveTo(x,y-h*1.35);g.lineTo(x+h*.34,y-h*.55);g.lineTo(x-h*.34,y-h*.55);g.closePath();g.fill()});
+g.restore();
+g.setLineDash([2,10]);g.lineCap='round';g.strokeStyle=GOLD;g.lineWidth=3;rr(ix+22,iy+22,iw-44,ih-44,24);g.stroke();g.setLineDash([]);
+// stars and snowflakes sprinkled around the title
+[[330,150,16,GOLD],[1424,150,16,GOLD],[300,262,9,GOLD],[1454,262,9,GOLD],[230,320,7,GOLD],[1524,320,7,GOLD]].forEach(([x,y,r,col])=>campStar(g,x,y,r,col));
+[[200,170,26],[1554,170,26],[480,120,12],[1274,120,12]].forEach(([x,y,r])=>campFlake(g,x,y,r,ICE,r>20?3:2));
+if(logo){const lw=84,lh=lw*logo.height/logo.width;g.drawImage(logo,(W-lw)/2,96,lw,lh)}
+T('CHRISTMAS CAMP STAR',W/2,298,`800 104px ${F.d}`,CAMP_BLUE,'center',6);
+const op='CERTIFICATE OF PARTICIPATION',opw=W_(op,`700 19px ${F.b}`,8);T(op,W/2,346,`700 19px ${F.b}`,CAMP_NAVY,'center',8);
+campStar(g,W/2-opw/2-30,339,10,GOLD);campStar(g,W/2+opw/2+24,339,10,GOLD);
+T('Proudly presented to',W/2,430,`500 26px ${F.b}`,CAMP_MUTED,'center');
+const nm=String(k.name||''),fs=fitSize(nm,800,F.b,92,W-520,46);
+T(nm,W/2,528,`800 ${fs}px ${F.b}`,CAMP_NAVY,'center');
+// a little ball with a Santa hat next to the name
+const nw=W_(nm,`800 ${fs}px ${F.b}`),bx=W/2+nw/2+56;if(bx<W-170){campBall(g,bx,500,26);campHat(g,bx+4,478,20)}
+const lw2=Math.min(W-560,nw+140);line(W/2-lw2/2,566,W/2-26,566,GOLD,2.5);line(W/2+26,566,W/2+lw2/2,566,GOLD,2.5);campStar(g,W/2,566,13,GOLD);
+const pre='for three great days of football at the ',camp=CAMP.full,pw=W_(pre,`500 29px ${F.b}`),cw=W_(camp,`700 29px ${F.b}`),sx=W/2-(pw+cw)/2;
+T(pre,sx,632,`500 29px ${F.b}`,CAMP_NAVY,'left');T(camp,sx+pw,632,`700 29px ${F.b}`,CAMP_BLUE,'left');
+T(`${CAMP.dates}  ·  ${CAMP.venue}`,W/2,676,`500 21px ${F.b}`,CAMP_MUTED,'center');
+// the three days as friendly badges
+const bw=326,bh=84,gp=26,b0=W/2-(bw*3+gp*2)/2,by=724;
+CAMP.days.forEach(([d,x],i)=>{const X=b0+i*(bw+gp);rr(X,by,bw,bh,bh/2);g.fillStyle='#EEF4FF';g.fill();
+g.beginPath();g.arc(X+bh/2,by+bh/2,30,0,7);g.fillStyle='#FFFFFF';g.fill();campDayIcon(g,i,X+bh/2,by+bh/2,34,CAMP_BLUE);
+T(d.toUpperCase(),X+bh+6,by+34,`700 15px ${F.m}`,CAMP_BLUE,'left',3);T(x,X+bh+6,by+64,`700 21px ${F.b}`,CAMP_NAVY,'left')});
+// signatures, and a medal in the middle
+const sy=944,sg=campSignOf(k),who=[[sg.name,sg.title],...(sg.name2?[[sg.name2,sg.title2]]:[])];
+const sig=(x,w,name,title)=>{line(x-w/2,sy,x+w/2,sy,CAMP_NAVY,1.5);T(name,x,sy-16,`700 25px ${F.b}`,CAMP_NAVY,'center');T(String(title||'').toUpperCase(),x,sy+34,`600 14px ${F.m}`,CAMP_MUTED,'center',4)};
+sig(440,340,who[0][0],who[0][1]||'Coach');if(who[1])sig(W-440,340,who[1][0],who[1][1]||'Coach');
+const mx=W/2,my=930,R0=86;
+[[-1,CAMP_BLUE],[1,RED]].forEach(([s,col])=>{g.fillStyle=col;g.beginPath();g.moveTo(mx+s*14,my+40);g.lineTo(mx+s*58,my+40);g.lineTo(mx+s*70,my+150);g.lineTo(mx+s*44,my+132);g.lineTo(mx+s*24,my+156);g.closePath();g.fill()});
+g.beginPath();g.arc(mx,my,R0,0,7);g.fillStyle=GOLD;g.fill();g.beginPath();g.arc(mx,my,R0-9,0,7);g.fillStyle=CAMP_BLUE;g.fill();
+g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1;g.beginPath();g.arc(mx,my,R0-40,0,7);g.stroke();
+campArc(g,'FOOTBALL CHRISTMAS CAMP',mx,my,R0-24,`700 12px ${F.m}`,'#FFFFFF',false,2);
+campArc(g,'★  2026  ★',mx,my,R0-24,`700 12.5px ${F.m}`,GOLD,true,1.5);
+campBall(g,mx,my+4,24);campHat(g,mx+4,my-14,18);
+T(parseD(CAMP.to).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'}),mx,my+196,`600 19px ${F.b}`,CAMP_NAVY,'center');
 return cv;
 }
 async function campReportCanvas(k){
@@ -8645,7 +8697,7 @@ S.authSeen=1;
 /* new versions: GitHub Pages lets phones keep the old page for up to 10 minutes after an upload.
 The app looks for a newer copy when it opens (and reloads once by itself) and each time it comes
 back on screen (reloads if no window is open, otherwise offers a Refresh button). */
-const BUILD_ID='1798541918';
+const BUILD_ID='1798542849';
 let updBusy=0,updOffered=0;
 async function checkUpdate(opening){
 if(updBusy||updOffered||!/^https?:$/.test(location.protocol)||/__BUILD/.test(BUILD_ID))return;updBusy=1;
